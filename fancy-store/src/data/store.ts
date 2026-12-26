@@ -1,6 +1,6 @@
 /** Everything about the shop itself. Replace these sample details with the client's. */
 export const STORE = {
-  name: 'Minukku',
+  name: 'Navrin',
   area: 'Pondy Bazaar, T. Nagar',
   address: 'Pondy Bazaar, T. Nagar, Chennai 600017',
   map: 'https://www.google.com/maps/search/?api=1&query=Pondy+Bazaar+T+Nagar+Chennai',

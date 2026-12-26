@@ -9,7 +9,7 @@ function Shopfront() {
   const [shut, setShut] = useState(false)
   return (
     <div className={`shopfront ${shut ? 'shut' : ''}`}>
-      <div className="sign"><span lang="ta">மினுக்கு</span><small>Fancy Store</small></div>
+      <div className="sign"><span lang="ta">நவ்ரின்</span><small>Fancy Store</small></div>
       <img src={photo('shop')} alt="Glass bangles in every colour hanging on the shop wall" />
       <div className="garland" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div>
       <div className="shutter" aria-hidden="true"><b /></div>

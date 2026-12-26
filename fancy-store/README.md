@@ -1,4 +1,4 @@
-# Minukku: fancy store demo
+# Navrin: fancy store demo
 
 Demo website for a Chennai fancy store, with a stock and admin page. React, TypeScript, Vite; Three.js draws only the 3D headings.
 
