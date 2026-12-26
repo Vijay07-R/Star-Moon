@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Heading3D } from '../components/Heading3D'
 import { Card } from '../components/Photo'
+import { Search } from '../components/Search'
 import { BUDGETS, KINDS, totals } from '../data/products'
+import type { Kind } from '../data/products'
 import { useShop } from '../lib/shop'
 
 /** A kolam drawn as one unbroken line that loops round every dot. */
@@ -17,12 +19,15 @@ function Kolam() {
   return <svg className="kolam" viewBox="-200 -200 400 400" aria-hidden="true"><path d={d} pathLength="1" />{dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" style={{ animationDelay: `${i * 7}ms` }} />)}</svg>
 }
 
-export function Collection({ under }: { under: number | null }) {
-  const [kind, setKind] = useState('All'), [stocked, setStocked] = useState(false), { shown } = useShop()
-  const list = shown.filter((p) => (kind === 'All' || p.kind === kind) && (!under || p.price < under) && (!stocked || totals(p).left > 0)), kinds = ['All', ...KINDS]
+export function Collection({ under, type, find = '' }: { under: number | null; type?: Kind; find?: string }) {
+  const [kind, setKind] = useState<string>(type ?? 'All'), [came, setCame] = useState(`${type} ${find}`), [stocked, setStocked] = useState(false), { shown } = useShop()
+  // A category or search link sets the filter; price links keep whatever is chosen.
+  if (came !== `${type} ${find}`) { setCame(`${type} ${find}`); if (type || find) setKind(type ?? 'All') }
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean)
+  const list = shown.filter((p) => words.every((w) => `${p.name} ${p.design} ${p.kind} ${p.made} ${p.colours.map((v) => v.name).join(' ')}`.toLowerCase().includes(w.length > 3 ? w.replace(/s$/, '') : w)) && (kind === 'All' || p.kind === kind) && (!under || p.price < under) && (!stocked || totals(p).left > 0)), kinds = ['All', ...KINDS]
   return (
     <>
-      <section className="intro tint"><Kolam /><div className="wrap"><Heading3D as="h1">{under ? `Under ₹${under}` : 'The collection'}</Heading3D><p>Tap any piece to see it up close.</p></div></section>
+      <section className="intro tint"><Kolam /><div className="wrap"><Heading3D as="h1">{find ? `“${find}”` : under ? `Under ₹${under}` : kind === 'All' ? 'The collection' : kind}</Heading3D><Search key={find} start={find} /></div></section>
       <section className="shelf"><div className="wrap filters">
         <div role="group" aria-label="Type">{kinds.map((k) => <button key={k} type="button" className="chip" aria-pressed={k === kind} onClick={() => setKind(k)}>{k}</button>)}</div>
         <div role="group" aria-label="Budget"><a className="chip" href="#collection" aria-current={!under || undefined}>Any price</a>{BUDGETS.map((b) => <a key={b} className="chip" href={`#under-${b}`} aria-current={under === b || undefined}>Under ₹{b}</a>)}</div>

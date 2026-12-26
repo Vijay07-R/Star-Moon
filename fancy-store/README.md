@@ -27,6 +27,7 @@ Adobe Stock IDs: 94991381, 185108305, 362975478, 363190748, 387492437, 388093350
 ## Where things are
 - `src/lib/shop.tsx`: products, stock and orders
 - `src/lib/photos.ts`: finds, shrinks and recolours photos
+- `src/pages/Home.tsx`: search, category pictures (`TILES`), price links, then one row of products per category
 - `src/components/Display.tsx`: the hanging pieces on the home page
 - `src/components/BangleButton.tsx`: the button used across the site
 - `src/three/`: 3D headings; `npm run lettering` rebuilds the letter outlines

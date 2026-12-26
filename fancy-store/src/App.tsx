@@ -26,7 +26,7 @@ function Site() {
       <Header page={route.page} />
       <main id="main" tabIndex={-1} key={route.page === 'item' ? route.id : route.page}>
         {route.page === 'home' && <Home />}
-        {route.page === 'collection' && <Collection under={route.under} />}
+        {route.page === 'collection' && <Collection under={route.under} type={route.kind} find={route.find} />}
         {route.page === 'item' && (item ? <Item item={item} /> : <Collection under={null} />)}
         {route.page === 'bangle-bar' && <BangleBar />}
         {route.page === 'saree-match' && <SareeMatch />}
