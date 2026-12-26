@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { KINDS } from '../data/products'
 import type { Kind } from '../data/products'
-import { reducedMotion } from '../three/stage'
 
 /** Plain #name routes, so the site runs on any static host. */
 export type Route =
@@ -24,51 +23,41 @@ function parse(): Route {
 }
 export const go = (name: string) => { location.hash = name }
 
-/** What each step of the visit looked like when it was left, so Back returns to the same spot with the same filters. */
+/** What each step of the visit looked like when it was left, so the browser's back returns to the same spot with the same filters. */
 type Step = { y: number; rails: number[]; memo?: unknown }
 const steps: Step[] = []
-type Mark = { i: number; from?: string }
+type Mark = { i: number }
 const mark = (): Mark | null => (typeof history.state?.i === 'number' ? history.state : null)
-let now = mark()?.i ?? 0, seen = now, at = location.hash.slice(1)
+let now = mark()?.i ?? 0, seen = now
 if (!mark()) history.replaceState({ i: 0 }, '')
 history.scrollRestoration = 'manual'
 const rails = () => [...document.querySelectorAll('.rail')]
 
 export const remember = (memo: unknown) => { (steps[seen] ??= { y: 0, rails: [] }).memo = memo }
 export const recall = () => steps[now]?.memo
-/** The page this one was opened from, if any. */
-export const cameFrom = () => mark()?.from
-export const back = (otherwise: string) => { if ((mark()?.i ?? 0) > 0) history.back(); else go(otherwise) }
-/** Shows another page in place of this one, so Back still leads to where the visitor came from. */
+/** Shows another page in place of this one, so the browser's back still leads to where the visitor came from. */
 export function swapTo(name: string) {
   history.replaceState(mark(), '', `#${name}`)
   dispatchEvent(new Event('hashchange'))
 }
 
-/** The page to show, plus whether the bangle iris is closing or opening over it. */
+/** The page to show. It changes at once, with nothing drawn over it. */
 export function useRoute() {
-  const [route, setRoute] = useState(parse), [phase, setPhase] = useState<'idle' | 'close' | 'open'>('idle')
+  const [route, setRoute] = useState(parse)
   useEffect(() => {
-    let a = 0, b = 0
     const change = () => {
-      clearTimeout(a); clearTimeout(b)
       steps[seen] = { ...steps[seen], y: scrollY, rails: rails().map((r) => r.scrollLeft) }
       const known = mark()
-      if (!known) { steps.length = now + 1; history.replaceState({ i: now + 1, from: at }, '') }
+      if (!known) { steps.length = now + 1; history.replaceState({ i: now + 1 }, '') }
       const returning = !!known && known.i !== now
-      now = mark()!.i; at = location.hash.slice(1)
-      const swap = () => {
-        flushSync(() => setRoute(parse())); seen = now
-        const was = returning ? steps[now] : undefined
-        scrollTo({ top: was?.y ?? 0, behavior: 'instant' })
-        rails().forEach((r, k) => r.scrollTo({ left: was?.rails[k] ?? 0, behavior: 'instant' }))
-      }
-      if (reducedMotion()) return swap()
-      setPhase('close')
-      a = window.setTimeout(() => { swap(); setPhase('open'); b = window.setTimeout(() => setPhase('idle'), 750) }, 480)
+      now = mark()!.i
+      flushSync(() => setRoute(parse())); seen = now
+      const was = returning ? steps[now] : undefined
+      scrollTo({ top: was?.y ?? 0, behavior: 'instant' })
+      rails().forEach((r, k) => r.scrollTo({ left: was?.rails[k] ?? 0, behavior: 'instant' }))
     }
     addEventListener('hashchange', change)
-    return () => { removeEventListener('hashchange', change); clearTimeout(a); clearTimeout(b) }
+    return () => removeEventListener('hashchange', change)
   }, [])
-  return { route, phase }
+  return route
 }

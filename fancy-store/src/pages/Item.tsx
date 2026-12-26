@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Turn } from '../components/BackBar'
 import { BangleButton } from '../components/BangleButton'
 import { Heading3D } from '../components/Heading3D'
 import { Loupe, Stock } from '../components/Photo'
+import { Steps, Turn } from '../components/Steps'
 import { left } from '../data/products'
 import type { Product } from '../data/products'
 import { rupees, whatsapp } from '../data/store'
@@ -18,6 +18,7 @@ export function Item({ item }: { item: Product }) {
         <div className="viewer"><Loupe key={item.id} name={dyed ? item.dye! : v.photo || item.photo} tint={dyed ? v.hex : undefined} alt={`${item.name}, ${v.name}`} />
           <p className="tell">Move over the photo, or tap it, to look closer.</p></div>
         <div className="about">
+          <Steps item={item} />
           <Heading3D as="h1">{title}</Heading3D>
           <p className="what">{item.name}{item.unit && `, ${item.unit}`}</p>
           <p className="price">{rupees(item.price)}</p>
