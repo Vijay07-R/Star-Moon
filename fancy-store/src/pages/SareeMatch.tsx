@@ -8,18 +8,15 @@ import { useBag } from '../lib/bag'
 import { useShop } from '../lib/shop'
 import { reducedMotion } from '../lib/motion'
 
-/** Weaves the saree row by row on a canvas: body, zari line, then a border with temple points. */
+/** Draws the whole saree at once (body, zari line, then a border with temple points), then a flash of light runs over the silk. */
 function Loom({ body, border }: { body: string; border: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    const c = ref.current!, g = c.getContext('2d')!
-    let raf = 0, row = 0
-    const size = () => { const d = Math.min(devicePixelRatio, 2); c.width = c.clientWidth * d; c.height = c.clientHeight * d; row = 0 }
-    size()
-    const cell = () => Math.max(4, Math.round(c.width / 210))
-    const step = (count: number) => {
-      const s = cell(), cols = Math.ceil(c.width / s), edge = Math.floor(cols * 0.3), from = cols - edge
-      for (let k = 0; k < count && row * s < c.height; k++, row++) for (let x = 0; x < cols; x++) {
+    const c = ref.current!, g = c.getContext('2d')!, dpr = () => Math.min(devicePixelRatio, 2)
+    const draw = () => {
+      c.width = c.clientWidth * dpr(); c.height = c.clientHeight * dpr()
+      const s = Math.max(4, Math.round(c.width / 210)), cols = Math.ceil(c.width / s), edge = Math.floor(cols * 0.3), from = cols - edge
+      for (let row = 0; row * s < c.height; row++) for (let x = 0; x < cols; x++) {
         const over = (x + row) % 2 === 0, tooth = Math.abs((row % 16) - 8), inBorder = x > from - tooth, fromEdge = x - from
         let col = inBorder ? border : body
         if (inBorder && ((fromEdge > 3 && fromEdge < 7) || fromEdge > edge - 5)) col = '#f0bd45'
@@ -29,16 +26,14 @@ function Loom({ body, border }: { body: string; border: string }) {
         g.fillStyle = over ? 'rgba(255,255,255,.13)' : 'rgba(20,0,20,.13)'
         if (over) g.fillRect(x * s, row * s, s, Math.max(1, s * 0.35)); else g.fillRect(x * s, row * s, Math.max(1, s * 0.35), s)
       }
-      return row * s < c.height
     }
-    const start = performance.now()
-    const loop = () => { const rows = ((performance.now() - start) / 1400) * (c.height / cell()); if (step(Math.max(1, Math.ceil(rows - row)))) raf = requestAnimationFrame(loop) }
-    if (reducedMotion()) step(1e5); else loop()
-    const ro = new ResizeObserver(() => { if (Math.abs(c.clientWidth * Math.min(devicePixelRatio, 2) - c.width) > 2) { cancelAnimationFrame(raf); size(); step(1e5) } })
+    draw()
+    if (!reducedMotion()) c.animate([{ filter: 'brightness(1.45)', scale: 1.03 }, { filter: 'none', scale: 1 }], { duration: 420, easing: 'cubic-bezier(.2, .65, .3, 1)' })
+    const ro = new ResizeObserver(() => { if (Math.abs(c.clientWidth * dpr() - c.width) > 2 || Math.abs(c.clientHeight * dpr() - c.height) > 2) draw() })
     ro.observe(c)
-    return () => { cancelAnimationFrame(raf); ro.disconnect() }
+    return () => ro.disconnect()
   }, [body, border])
-  return <div className="loom"><canvas ref={ref} role="img" aria-label={`Saree with a ${nearest(body)} body and ${nearest(border)} border`} /></div>
+  return <div className="loom"><canvas ref={ref} role="img" aria-label={`Saree with a ${nearest(body)} body and ${nearest(border)} border`} /><i key={body + border} aria-hidden="true" /></div>
 }
 
 const PRESETS: [string, string, string][] = [['Bridal', 'Arakku maroon', 'Turmeric'], ['Temple green', 'Bottle green', 'Kumkum red'], ['Mayil', 'Peacock', 'Rani pink'], ['Pongal morning', 'Turmeric', 'Parrot green'], ['Evening reception', 'Violet', 'Lemon'], ['Onam', 'Jasmine white', 'Turmeric']]
@@ -58,7 +53,7 @@ export function SareeMatch() {
           <div className="pieces"><Dyed name="scrunchie" hex={body} /><Dyed name="claw" hex={border} /><Dyed name="flower-clip" hex={body} /></div>
           <p>Scrunchie and flower in {nearest(body).toLowerCase()}, clip in {nearest(border).toLowerCase()}.</p>
         </div>
-        <div className="choose"><Heading as="h1">Saree Match</Heading><p>Weave the saree you plan to wear.</p>
+        <div className="choose"><Heading as="h1">Saree Match</Heading><p>Pick the colours of the saree you plan to wear.</p>
           {picker('Body', body, setBody)}{picker('Border', border, setBorder)}
           <div className="tabs" role="group" aria-label="Famous pairs">{PRESETS.map(([n, a, b]) => <button key={n} type="button" className="chip" aria-pressed={body === hex(a) && border === hex(b)} onClick={() => { setBody(hex(a)); setBorder(hex(b)) }}>{n}</button>)}</div></div>
       </section>
