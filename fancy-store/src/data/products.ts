@@ -1,4 +1,4 @@
-export const KINDS = ['Bangles', 'Jewellery', 'Hair', 'Beauty', 'Bags'] as const
+export const KINDS = ['Bangles', 'Jewellery', 'Bridal', 'Hair', 'Beauty', 'Bags'] as const
 export type Kind = (typeof KINDS)[number]
 /** Outfits a product can be suggested for on the Outfit Match page. */
 export type Wear = 'saree' | 'dress' | 'top' | 'anarkali' | 'lehenga' | 'gown'
@@ -64,9 +64,23 @@ export const SAMPLES: Product[] = [
     story: 'Small, smooth and rounded. The pair for a dress, a crop top or a college day, when jhumkas feel like too much.', made: 'Brass with a gold-tone finish, hinged clasp', size: '2 cm across', care: 'Keep dry. Wipe with a soft cloth.', colours: [c('Gold', '#e0ac4a', 40, 16)] },
   { id: 'heartchain', name: 'Heart pendant chain', design: 'First Letter', kind: 'Jewellery', price: 249, unit: 'single piece', photo: 'heart-chain', wear: ['dress', 'top'],
     story: 'A light link chain with one open-work heart. It sits just below the neckline of a dress or a top.', made: 'Gold-tone chain, two-tone metal heart', size: '45 cm', care: 'Fasten it before you store it, so it does not tangle.', colours: [c('Gold', '#e0ac4a', 25, 9)] },
+  { id: 'bridalharam', name: 'Long haram necklace', design: 'Kalyana Malai', kind: 'Bridal', price: 2499, unit: 'single piece', photo: 'bridal-haram', wear: [],
+    story: 'Flower links lead down to a broad pendant with bead drops. This is the piece the photographs are taken around.', made: 'Brass with an antique gold finish, coloured stones', size: 'About 60 cm', care: 'Keep dry and away from perfume. Store each piece in its own pouch.', colours: [c('Antique gold', '#e0ac4a', 8, 3)] },
+  { id: 'rubyharam', name: 'Ruby haram and earring set', design: 'Muhurtham', kind: 'Bridal', price: 1899, unit: 'set of 3', photo: 'ruby-haram', wear: [],
+    story: 'Two rows of deep pink stones that meet in a round flower pendant, with small earrings to match.', made: 'Brass with a gold-tone finish, cut glass stones', size: 'About 50 cm', care: 'Keep dry and away from perfume. Store each piece in its own pouch.', colours: [c('Ruby', '#a3124a', 10, 6)] },
+  { id: 'lakshmi', name: 'Lakshmi choker necklace', design: 'Varalakshmi', kind: 'Bridal', price: 1599, unit: 'single piece', photo: 'lakshmi-choker', wear: [],
+    story: 'Lakshmi sits at the centre of open leaf work, with a single pearl below. Worn high, above the haram.', made: 'Brass with a gold-tone finish, glass pearl', size: 'Adjustable cord', care: 'Keep dry and away from perfume. Store each piece in its own pouch.', colours: [c('Gold', '#e0ac4a', 9, 5)] },
+  { id: 'pearlharam', name: 'Pearl disc necklace', design: 'Mandapam', kind: 'Bridal', price: 1299, unit: 'single piece', photo: 'pearl-pendant', wear: [],
+    story: 'Round discs of fine beadwork, edged with a fringe of golden pearls that moves as you walk.', made: 'Brass with a gold-tone finish, glass pearls', size: 'Pendant about 7 cm', care: 'Keep dry and away from perfume. Store each piece in its own pouch.', colours: [c('Gold and pearl', '#e0ac4a', 7, 3)] },
+  { id: 'kundanpendant', name: 'Kundan pendant', design: 'Nalangu', kind: 'Bridal', price: 799, unit: 'single piece', photo: 'kundan-pendant', wear: [],
+    story: 'Clear, red and green stones packed close, with a green drop below. Hang it on a chain or a string of pearls.', made: 'Brass with an antique finish, kundan-style glass', size: 'About 8 cm', care: 'Keep dry and away from perfume. Store each piece in its own pouch.', colours: [c('Emerald and ruby', '#0b5a3c', 12, 4)] },
+  { id: 'bridaljhumka', name: 'Temple jhumka earrings', design: 'Nadaswaram', kind: 'Bridal', price: 699, unit: 'pair', photo: 'temple-jhumka', wear: [],
+    story: 'A round flower stud, a full dome and a curtain of small golden drops. Heavy to look at, made to be danced in.', made: 'Brass with a gold-tone finish, red glass stones', size: 'About 7 cm long', care: 'Keep dry and away from perfume. Store each piece in its own pouch.', colours: [c('Gold and ruby', '#e0ac4a', 20, 11)] },
+  { id: 'bridalkada', name: 'Broad bridal bangle pair', design: 'Seer Varisai', kind: 'Bridal', price: 1099, unit: 'pair', photo: 'bridal-kada', wear: [],
+    story: 'Wide bands with beaded edges and small red flowers. Wear them at each end of a stack of glass bangles.', made: 'Brass with a gold-tone finish, red enamel', size: '2.4, 2.6 and 2.8', care: 'Keep dry and away from perfume. Store each piece in its own pouch.', colours: [c('Gold', '#e0ac4a', 14, 6)] },
 ]
-/** Added with Outfit Match. A browser that saved its shop earlier gets these two once. */
-export const SEED = 2, SEED_NEW = ['goldhoops', 'heartchain']
+/** Samples added after the first version, by the version that brought them. A browser that saved its shop earlier gets each of them once. */
+export const SEED = 3, SEED_NEW: Record<string, number> = { goldhoops: 2, heartchain: 2, bridalharam: 3, rubyharam: 3, lakshmi: 3, pearlharam: 3, kundanpendant: 3, bridaljhumka: 3, bridalkada: 3 }
 export const BUDGETS = [99, 299, 999]
 export const LOW = 5
 export const left = (v: Colour) => Math.max(0, v.got - v.sold)

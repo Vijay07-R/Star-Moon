@@ -6,6 +6,9 @@ export const STORE = {
   map: 'https://www.google.com/maps/search/?api=1&query=Pondy+Bazaar+T+Nagar+Chennai',
   /** Digits only, with country code. Left empty, WhatsApp asks the visitor to choose a contact. */
   whatsapp: '',
+  /** Shown on the Contact page once they are filled in. */
+  phone: '',
+  email: '',
   /** Sunday first: opening and closing hour, 24-hour clock. */
   hours: [[10, 22], [10, 21], [10, 21], [10, 21], [10, 21], [10, 22], [10, 22]] as [number, number][],
 }

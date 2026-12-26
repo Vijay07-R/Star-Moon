@@ -11,7 +11,7 @@ import { STORE, hoursText, status } from '../data/store'
 import { photo } from '../lib/photos'
 import { useShop } from '../lib/shop'
 
-const TILES = [['Everything', 'collection', 'shop'], ['Bangles', 'type-bangles', 'glass-bangles'], ['Jewellery', 'type-jewellery', 'kundan-set'], ['Hair', 'type-hair', 'scrunchie'], ['Beauty', 'type-beauty', 'perfume'], ['Bags', 'type-bags', 'clutch'], ['Bangle Bar', 'bangle-bar', 'lac-kada'], ['Outfit Match', 'outfit-match', 'saree-pink']]
+const TILES = [['Shop all', 'shop', 'shop'], ['Bangles', 'type-bangles', 'glass-bangles'], ['Jewellery', 'type-jewellery', 'kundan-set'], ['Bridal', 'bridal', 'ruby-haram'], ['Gifts', 'gifts', 'gift-wrapped'], ['Hair', 'type-hair', 'scrunchie'], ['Beauty', 'type-beauty', 'perfume'], ['Bags', 'type-bags', 'clutch'], ['Bangle Bar', 'bangle-bar', 'lac-kada'], ['Outfit Match', 'outfit-match', 'saree-pink']]
 
 /** One category as a row that slides sideways. Pieces that can be bought come first. */
 function Shelf({ kind }: { kind: Kind }) {
@@ -21,7 +21,7 @@ function Shelf({ kind }: { kind: Kind }) {
   const move = (d: number) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.7, behavior: 'smooth' })
   return (
     <section className="window" aria-label={kind}>
-      <div className="wrap shelf-head"><Heading>{kind}</Heading><a className="chip" href={`#type-${kind.toLowerCase()}`}>See all {list.length}</a>{list.length > 4 && <div className="arrows"><button type="button" onClick={() => move(-1)} aria-label={`Previous ${kind.toLowerCase()}`}>←</button><button type="button" onClick={() => move(1)} aria-label={`More ${kind.toLowerCase()}`}>→</button></div>}</div>
+      <div className="wrap shelf-head"><Heading>{kind}</Heading><a className="chip" href={kind === 'Bridal' ? '#bridal' : `#type-${kind.toLowerCase()}`}>See all {list.length}</a>{list.length > 4 && <div className="arrows"><button type="button" onClick={() => move(-1)} aria-label={`Previous ${kind.toLowerCase()}`}>←</button><button type="button" onClick={() => move(1)} aria-label={`More ${kind.toLowerCase()}`}>→</button></div>}</div>
       <div className="rail" ref={row}>{list.map((p) => <Card key={p.id} p={p} />)}</div>
     </section>
   )
@@ -37,7 +37,7 @@ export function Home() {
         <nav className="tiles" aria-label="Categories">{TILES.map(([name, to, pic]) => <a key={to} href={`#${to}`}><span><img src={photo(pic)} alt="" /></span>{name}</a>)}</nav>
         <nav className="shopline" aria-label="Shop by price">{BUDGETS.map((b) => <a key={b} href={`#under-${b}`}><b>Under ₹{b}</b><small>{shown.filter((p) => p.price < b).length} designs</small></a>)}</nav>
       </div></section>
-      <section className="hero"><div className="hello"><Heading as="h1" className="mark">{STORE.name}</Heading><p>Bangles, jhumkas, clips and bags from T. Nagar. <a href="#visit">{now.text}</a></p></div><HangingDisplay /></section>
+      <section className="hero"><div className="hello"><Heading as="h1" className="mark">{STORE.name}</Heading><p>Bangles, jhumkas, clips and bags from T. Nagar. <a href="#contact">{now.text}</a></p></div><HangingDisplay /></section>
       {KINDS.slice(0, 3).map((k) => <Shelf key={k} kind={k} />)}
       <section className="duo tint">
         <div className="wall"><img src={photo('shop')} alt="Rows of glass bangles in every colour on a shop wall" loading="lazy" /></div>
@@ -51,7 +51,7 @@ export function Home() {
           <p className="also">Wearing something else? {OUTFITS.slice(1).map((o) => <a key={o.id} href={`#outfit-${o.id}`}>{o.name}</a>)}</p></div>
       </section>
       {KINDS.slice(3).map((k) => <Shelf key={k} kind={k} />)}
-      <section className="come tint"><div className="wrap split"><div><Heading>Now try it on</Heading><p>{STORE.address}. Today: {hoursText(now.day)}.</p></div><BangleButton href="#visit">Visit the store</BangleButton></div></section>
+      <section className="come tint"><div className="wrap split"><div><Heading>Questions? Ask us</Heading><p>{STORE.address}. Today: {hoursText(now.day)}.</p></div><BangleButton href="#contact">Contact us</BangleButton></div></section>
     </>
   )
 }

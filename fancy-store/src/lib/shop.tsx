@@ -4,7 +4,7 @@ import { SAMPLES, SEED, SEED_NEW, left } from '../data/products'
 import type { Product } from '../data/products'
 import type { Line } from './bag'
 
-export interface Order { id: string; at: number; lines: Line[]; total: number; state: 'new' | 'sold' | 'cancelled' }
+export interface Order { id: string; at: number; lines: Line[]; total: number; to?: string; state: 'new' | 'sold' | 'cancelled' }
 interface Data { products: Product[]; orders: Order[]; seed?: number }
 interface Shop extends Data {
   /** False when this browser will not keep changes after the page closes. */
@@ -14,13 +14,13 @@ interface Shop extends Data {
   leftOf(id?: string, colour?: string): number
   save(p: Product): void; remove(id: string): void
   count(id: string, colour: number, change: { got?: number; sold?: number }): void
-  order(lines: Line[], total: number): void; settle(id: string, state: 'sold' | 'cancelled' | 'new'): void
+  order(lines: Line[], total: number, to?: string): void; settle(id: string, state: 'sold' | 'cancelled' | 'new'): void
   reset(): void
 }
 const Ctx = createContext<Shop | null>(null)
 const fresh = (): Data => ({ products: structuredClone(SAMPLES), orders: [], seed: SEED })
 /** Keeps everything the shop saved and adds the samples that are new since then. */
-const grown = (v: Data): Data => ((v.seed ?? 1) >= SEED ? v : { ...v, seed: SEED, products: [...v.products, ...structuredClone(SAMPLES.filter((s) => SEED_NEW.includes(s.id) && !v.products.some((p) => p.id === s.id)))] })
+const grown = (v: Data): Data => ((v.seed ?? 1) >= SEED ? v : { ...v, seed: SEED, products: [...v.products, ...structuredClone(SAMPLES.filter((s) => (SEED_NEW[s.id] ?? 0) > (v.seed ?? 1) && !v.products.some((p) => p.id === s.id)))] })
 
 // The demo keeps the shop's data in this browser. For the live shop, swap these two functions for a server.
 const db = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open('minukku', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
@@ -59,7 +59,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       save: (p) => put((d) => ({ ...d, products: d.products.some((x) => x.id === p.id) ? d.products.map((x) => (x.id === p.id ? p : x)) : [p, ...d.products] })),
       remove: (id) => put((d) => ({ ...d, products: d.products.filter((x) => x.id !== id) })),
       count: (id, colour, ch) => put((d) => ({ ...d, products: d.products.map((p) => (p.id !== id ? p : { ...p, colours: p.colours.map((v, i) => { if (i !== colour) return v; const got = Math.max(0, v.got + (ch.got ?? 0)); return { ...v, got, sold: Math.max(0, Math.min(got, v.sold + (ch.sold ?? 0))) } }) })) })),
-      order: (lines, total) => put((d) => (d.orders[0]?.state === 'new' && JSON.stringify(d.orders[0].lines) === JSON.stringify(lines) ? d : { ...d, orders: [{ id: Date.now().toString(36).slice(-5).toUpperCase(), at: Date.now(), lines, total, state: 'new' as const }, ...d.orders].slice(0, 200) })),
+      order: (lines, total, to) => put((d) => (d.orders[0]?.state === 'new' && JSON.stringify(d.orders[0].lines) === JSON.stringify(lines) ? { ...d, orders: [{ ...d.orders[0], to }, ...d.orders.slice(1)] } : { ...d, orders: [{ id: Date.now().toString(36).slice(-5).toUpperCase(), at: Date.now(), lines, total, to, state: 'new' as const }, ...d.orders].slice(0, 200) })),
       settle: (id, state) => put((d) => {
         const o = d.orders.find((x) => x.id === id); if (!o || o.state === state) return d
         const products = state === 'sold' ? shift(d.products, o.lines, 1) : o.state === 'sold' ? shift(d.products, o.lines, -1) : d.products

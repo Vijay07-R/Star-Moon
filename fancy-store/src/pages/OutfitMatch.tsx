@@ -8,6 +8,7 @@ import { left } from '../data/products'
 import type { Product, Wear } from '../data/products'
 import { rupees } from '../data/store'
 import { useBag } from '../lib/bag'
+import { lineOf } from '../lib/line'
 import { reducedMotion } from '../lib/motion'
 import { photo } from '../lib/photos'
 import { recall, remember } from '../lib/router'
@@ -33,7 +34,7 @@ export function PickCard({ p, i, add }: { p: Product; i: number; add: () => void
 function Styled({ o, hex, setHex, pop, setPop }: { o: Outfit; hex: string; setHex: (h: string) => void; pop: boolean; setPop: (p: boolean) => void }) {
   const { shown } = useShop(), bag = useBag(), lead = pop ? partner(hex) : hex, name = shade(hex)
   const items = useMemo(() => look(shown, o.id, lead), [shown, o.id, lead]), total = items.reduce((n, m) => n + m.p.price, 0)
-  const line = ({ p, i }: (typeof items)[number]) => ({ key: `${p.id}-${p.colours[i].name}`, id: p.id, colour: p.colours[i].name, name: p.design || p.name, detail: `${p.name}, ${p.colours[i].name}`, price: p.price, swatches: [p.colours[i].hex], photo: p.photo })
+  const line = ({ p, i }: (typeof items)[number]) => lineOf(p, i)
   return (
     <section className="styled tint"><div className="wrap">
       <div className="stage">
@@ -45,7 +46,7 @@ function Styled({ o, hex, setHex, pop, setPop }: { o: Outfit; hex: string; setHe
         <p>{pop ? `Gold and neutrals, with ${said(lead)} to stand out.` : `Gold and neutrals, with the closest we have to ${said(hex)}.`} Everything here is in stock.</p>
         <div className="matches">{items.map((m) => <PickCard key={`${m.p.id}${m.i}`} p={m.p} i={m.i} add={() => bag.add(line(m))} />)}</div>
         {items.length ? <div className="split end"><p><strong>{rupees(total)}</strong> for all {items.length}</p><BangleButton onClick={() => { items.forEach((m) => bag.add(line(m), false)); bag.setOpen(true) }}>Add the full look</BangleButton></div>
-          : <p>Nothing for this outfit is in stock today. Try another outfit, or see the <a href="#collection">whole collection</a>.</p>}
+          : <p>Nothing for this outfit is in stock today. Try another outfit, or see the <a href="#shop">whole collection</a>.</p>}
       </div>
     </div></section>
   )

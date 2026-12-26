@@ -5,23 +5,24 @@ import type { Kind, Wear } from '../data/products'
 
 /** Plain #name routes, so the site runs on any static host. */
 export type Route =
-  | { page: 'home' | 'bangle-bar' | 'visit' | 'admin' }
+  | { page: 'home' | 'bridal' | 'gifts' | 'bangle-bar' | 'contact' | 'admin' }
   | { page: 'outfit-match'; outfit?: Wear }
-  | { page: 'collection'; under: number | null; kind?: Kind; find?: string }
+  | { page: 'shop'; under: number | null; kind?: Kind; find?: string }
   | { page: 'item'; id: string }
 
 function parse(): Route {
   const h = location.hash.slice(1)
-  if (h === 'bangle-bar' || h === 'visit' || h === 'admin') return { page: h }
+  if (h === 'bridal' || h === 'gifts' || h === 'bangle-bar' || h === 'contact' || h === 'admin') return { page: h }
+  if (h === 'visit') return { page: 'contact' }
   if (h === 'saree-match') return { page: 'outfit-match', outfit: 'saree' }
   const w = /^outfit-(saree|dress|top|anarkali|lehenga|gown)$/.exec(h)
   if (h === 'outfit-match' || w) return { page: 'outfit-match', outfit: w?.[1] as Wear | undefined }
-  if (h === 'collection') return { page: 'collection', under: null }
+  if (h === 'shop' || h === 'collection') return { page: 'shop', under: null }
   const u = /^under-(\d+)$/.exec(h), i = /^item-([a-z0-9]+)$/.exec(h)
   const k = KINDS.find((x) => h === `type-${x.toLowerCase()}`)
-  if (k) return { page: 'collection', under: null, kind: k }
-  if (h.startsWith('search-')) { let find = h.slice(7); try { find = decodeURIComponent(find) } catch { /* use it as typed */ } return { page: 'collection', under: null, find } }
-  if (u) return { page: 'collection', under: +u[1] }
+  if (k) return { page: 'shop', under: null, kind: k }
+  if (h.startsWith('search-')) { let find = h.slice(7); try { find = decodeURIComponent(find) } catch { /* use it as typed */ } return { page: 'shop', under: null, find } }
+  if (u) return { page: 'shop', under: +u[1] }
   if (i) return { page: 'item', id: i[1] }
   return { page: 'home' }
 }

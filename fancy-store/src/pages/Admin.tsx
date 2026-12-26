@@ -86,7 +86,7 @@ function Editor({ start, isNew, close }: { start: Draft; isNew: boolean; close: 
             </div>))}
           <button type="button" className="chip" onClick={() => { setAim(d.colours.length); set({ colours: [...d.colours, { name: '', hex: '#d98aa4', got: 0, sold: 0 }] }) }}>Add colour</button>
         </fieldset>
-        <fieldset className="goes"><legend>Suggest it with</legend>{OUTFITS.map((o) => <label key={o.id} className="tick"><input type="checkbox" checked={wear.includes(o.id)} onChange={(e) => set({ wear: e.target.checked ? [...wear, o.id] : wear.filter((x) => x !== o.id) })} /> {o.name}</label>)}</fieldset>
+        {d.kind !== 'Bridal' && <fieldset className="goes"><legend>Suggest it with</legend>{OUTFITS.map((o) => <label key={o.id} className="tick"><input type="checkbox" checked={wear.includes(o.id)} onChange={(e) => set({ wear: e.target.checked ? [...wear, o.id] : wear.filter((x) => x !== o.id) })} /> {o.name}</label>)}</fieldset>}
         <label className="tick"><input type="checkbox" checked={!d.hidden} onChange={(e) => set({ hidden: !e.target.checked })} /> Show in the shop</label>
         {errors.length > 0 && <ul className="errors" role="alert">{errors.map((x) => <li key={x}>{x}</li>)}</ul>}
         <div className="split foot-row"><BangleButton submit>{isNew ? 'Add to shop' : 'Save changes'}</BangleButton>
@@ -130,7 +130,7 @@ export function Admin() {
         {!shop.orders.length && <p>No orders yet. When someone taps “Order on WhatsApp”, the list appears here.</p>}
         <ul>{shop.orders.map((o) => { const missing = short(o); return (
           <li key={o.id}><div><b>{o.id}</b><small>{new Date(o.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small></div>
-            <div>{o.lines.map((l) => <p key={l.key}>{l.qty} x {l.name} ({l.colour ?? l.detail})</p>)}{o.state === 'new' && missing.length > 0 && <p className="stock out">Not enough left: {missing.map((l) => l.name).join(', ')}</p>}</div><strong>{rupees(o.total)}</strong>
+            <div>{o.lines.map((l) => <p key={l.key}>{l.qty} x {l.name} ({l.colour ?? l.detail})</p>)}{o.to && <p>{o.to}</p>}{o.state === 'new' && missing.length > 0 && <p className="stock out">Not enough left: {missing.map((l) => l.name).join(', ')}</p>}</div><strong>{rupees(o.total)}</strong>
             <div className="tabs">{o.state === 'new' ? <><button type="button" className="chip solid" disabled={missing.length > 0} onClick={() => shop.settle(o.id, 'sold')}>Mark as sold</button><button type="button" className="chip" onClick={() => shop.settle(o.id, 'cancelled')}>Cancel</button></> : <>{o.state === 'sold' ? 'Sold, stock updated' : 'Cancelled'}<button type="button" className="chip" onClick={() => shop.settle(o.id, 'new')}>Undo</button></>}</div></li>) })}</ul>
       </section>
       <section className="wrap stocklist"><div className="split"><h2>Stock</h2><input type="search" aria-label="Find a product" placeholder="Find a product" value={find} onChange={(e) => setFind(e.target.value)} /></div>
