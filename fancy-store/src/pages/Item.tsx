@@ -1,26 +1,24 @@
 import { useState } from 'react'
+import { Turn } from '../components/BackBar'
 import { BangleButton } from '../components/BangleButton'
 import { Heading3D } from '../components/Heading3D'
-import { Dyed, Loupe, Stock } from '../components/Photo'
+import { Loupe, Stock } from '../components/Photo'
 import { left } from '../data/products'
 import type { Product } from '../data/products'
 import { rupees, whatsapp } from '../data/store'
 import { useBag } from '../lib/bag'
-import { useShop } from '../lib/shop'
 import { play } from '../lib/sound'
 
 export function Item({ item }: { item: Product }) {
-  const { shown } = useShop(), bag = useBag(), [at, setAt] = useState(0)
+  const bag = useBag(), [at, setAt] = useState(0)
   const i = Math.min(at, item.colours.length - 1), v = item.colours[i], n = left(v), title = item.design || item.name, dyed = !v.photo && item.dye && i > 0
-  const here = shown.indexOf(item), next = shown[(here + 1) % shown.length], prev = shown[(here + shown.length - 1) % shown.length]
   const facts = [['Made of', item.made], ['Size', item.size], ['Care', item.care]].filter(([, t]) => t)
   return (
     <>
       <section className="item">
-        <div className="viewer">{dyed ? <div className="loupe cut"><Dyed name={item.dye!} hex={v.hex} label={`${item.name} in ${v.name}`} /></div> : <Loupe key={v.photo || item.photo} name={v.photo || item.photo} alt={`${item.name}, ${v.name}`} />}
-          {!dyed && <p className="tell">Move the glass over the photo to look closer.</p>}</div>
+        <div className="viewer"><Loupe key={item.id} name={dyed ? item.dye! : v.photo || item.photo} tint={dyed ? v.hex : undefined} alt={`${item.name}, ${v.name}`} />
+          <p className="tell">Move over the photo, or tap it, to look closer.</p></div>
         <div className="about">
-          <a className="back" href="#collection">All designs</a>
           <Heading3D as="h1">{title}</Heading3D>
           <p className="what">{item.name}{item.unit && `, ${item.unit}`}</p>
           <p className="price">{rupees(item.price)}</p>
@@ -31,7 +29,7 @@ export function Item({ item }: { item: Product }) {
           {facts.length > 0 && <dl>{facts.map(([k, t]) => <div key={k}><dt>{k}</dt><dd>{t}</dd></div>)}</dl>}
         </div>
       </section>
-      <nav className="turn tint" aria-label="More designs"><a href={`#item-${prev.id}`}><small>Previous</small>{prev.design || prev.name}</a><a href={`#item-${next.id}`}><small>Next</small>{next.design || next.name}</a></nav>
+      <Turn item={item} />
     </>
   )
 }

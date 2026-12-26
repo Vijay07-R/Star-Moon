@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { BackBar } from './components/BackBar'
 import { BagDrawer } from './components/BagDrawer'
 import { Footer, Header } from './components/Shell'
 import { STORE } from './data/store'
@@ -24,7 +25,8 @@ function Site() {
     <BagProvider>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
       <Header page={route.page} />
-      <main id="main" tabIndex={-1} key={route.page === 'item' ? route.id : route.page}>
+      <main id="main" tabIndex={-1} key={route.page === 'item' ? route.id : route.page} className={route.page === 'home' ? '' : 'deeper'}>
+        {route.page !== 'home' && <BackBar item={item} />}
         {route.page === 'home' && <Home />}
         {route.page === 'collection' && <Collection under={route.under} type={route.kind} find={route.find} />}
         {route.page === 'item' && (item ? <Item item={item} /> : <Collection under={null} />)}

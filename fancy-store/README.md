@@ -28,6 +28,8 @@ Adobe Stock IDs: 94991381, 185108305, 362975478, 363190748, 387492437, 388093350
 - `src/lib/shop.tsx`: products, stock and orders
 - `src/lib/photos.ts`: finds, shrinks and recolours photos
 - `src/pages/Home.tsx`: search, category pictures (`TILES`), price links, then one row of products per category
+- `src/lib/roll.ts`: the Bangle Bar photo. `src/photos/roll/light.webp` is the picture (with and without gold flecks) and `map.png` marks which bangle each point belongs to
+- `src/components/BackBar.tsx`, `src/lib/router.ts`: Back returns to the same scroll position and filters
 - `src/components/Display.tsx`: the hanging pieces on the home page
 - `src/components/BangleButton.tsx`: the button used across the site
 - `src/three/`: 3D headings; `npm run lettering` rebuilds the letter outlines

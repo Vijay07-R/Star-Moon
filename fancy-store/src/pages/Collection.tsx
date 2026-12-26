@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Heading3D } from '../components/Heading3D'
 import { Card } from '../components/Photo'
 import { Search } from '../components/Search'
 import { BUDGETS, KINDS, totals } from '../data/products'
 import type { Kind } from '../data/products'
+import { recall, remember } from '../lib/router'
 import { useShop } from '../lib/shop'
 
 /** A kolam drawn as one unbroken line that loops round every dot. */
@@ -20,9 +21,11 @@ function Kolam() {
 }
 
 export function Collection({ under, type, find = '' }: { under: number | null; type?: Kind; find?: string }) {
-  const [kind, setKind] = useState<string>(type ?? 'All'), [came, setCame] = useState(`${type} ${find}`), [stocked, setStocked] = useState(false), { shown } = useShop()
+  const [was] = useState(() => recall() as { kind: string; stocked: boolean } | undefined)
+  const [kind, setKind] = useState<string>(was?.kind ?? type ?? 'All'), [came, setCame] = useState(`${type} ${find}`), [stocked, setStocked] = useState(was?.stocked ?? false), { shown } = useShop()
   // A category or search link sets the filter; price links keep whatever is chosen.
   if (came !== `${type} ${find}`) { setCame(`${type} ${find}`); if (type || find) setKind(type ?? 'All') }
+  useEffect(() => remember({ kind, stocked }), [kind, stocked, under, type, find])
   const words = find.toLowerCase().split(/\s+/).filter(Boolean)
   const list = shown.filter((p) => words.every((w) => `${p.name} ${p.design} ${p.kind} ${p.made} ${p.colours.map((v) => v.name).join(' ')}`.toLowerCase().includes(w.length > 3 ? w.replace(/s$/, '') : w)) && (kind === 'All' || p.kind === kind) && (!under || p.price < under) && (!stocked || totals(p).left > 0)), kinds = ['All', ...KINDS]
   return (
