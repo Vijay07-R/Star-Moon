@@ -4,13 +4,14 @@ import { HangingDisplay } from '../components/Display'
 import { Heading } from '../components/Heading'
 import { Card, Dyed } from '../components/Photo'
 import { Search } from '../components/Search'
+import { OUTFITS } from '../data/outfits'
 import { BUDGETS, KINDS, totals } from '../data/products'
 import type { Kind } from '../data/products'
 import { STORE, hoursText, status } from '../data/store'
 import { photo } from '../lib/photos'
 import { useShop } from '../lib/shop'
 
-const TILES = [['Everything', 'collection', 'shop'], ['Bangles', 'type-bangles', 'glass-bangles'], ['Jewellery', 'type-jewellery', 'kundan-set'], ['Hair', 'type-hair', 'scrunchie'], ['Beauty', 'type-beauty', 'perfume'], ['Bags', 'type-bags', 'clutch'], ['Bangle Bar', 'bangle-bar', 'lac-kada'], ['Saree Match', 'saree-match', 'saree-pink']]
+const TILES = [['Everything', 'collection', 'shop'], ['Bangles', 'type-bangles', 'glass-bangles'], ['Jewellery', 'type-jewellery', 'kundan-set'], ['Hair', 'type-hair', 'scrunchie'], ['Beauty', 'type-beauty', 'perfume'], ['Bags', 'type-bags', 'clutch'], ['Bangle Bar', 'bangle-bar', 'lac-kada'], ['Outfit Match', 'outfit-match', 'saree-pink']]
 
 /** One category as a row that slides sideways. Pieces that can be bought come first. */
 function Shelf({ kind }: { kind: Kind }) {
@@ -46,7 +47,8 @@ export function Home() {
         <div className="trio"><img key={s.photo} src={photo(s.photo)} alt={`${s.name} silk saree`} /><Dyed name="scrunchie" hex={s.a} /><Dyed name="claw" hex={s.b} /><Dyed name="flower-clip" hex={s.a} /></div>
         <div><Heading>Bring your saree</Heading><p>Tell us the body and the border. We pick the pieces from our shelves that go with it.</p>
           <div className="pairs" role="group" aria-label="Try a saree">{SAREES.map((p) => <button key={p.photo} type="button" aria-pressed={p === s} onClick={() => setS(p)}><img src={photo(p.photo)} alt={p.name} /></button>)}</div>
-          <BangleButton href="#saree-match">Match my saree</BangleButton></div>
+          <BangleButton href="#outfit-saree">Match my saree</BangleButton>
+          <p className="also">Wearing something else? {OUTFITS.slice(1).map((o) => <a key={o.id} href={`#outfit-${o.id}`}>{o.name}</a>)}</p></div>
       </section>
       {KINDS.slice(3).map((k) => <Shelf key={k} kind={k} />)}
       <section className="come tint"><div className="wrap split"><div><Heading>Now try it on</Heading><p>{STORE.address}. Today: {hoursText(now.day)}.</p></div><BangleButton href="#visit">Visit the store</BangleButton></div></section>

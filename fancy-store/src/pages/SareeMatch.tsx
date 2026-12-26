@@ -5,6 +5,7 @@ import { Dyed, Pic, Stock } from '../components/Photo'
 import { SILKS, left, match, nearest } from '../data/products'
 import { rupees } from '../data/store'
 import { useBag } from '../lib/bag'
+import { suits } from '../data/outfits'
 import { useShop } from '../lib/shop'
 import { reducedMotion } from '../lib/motion'
 
@@ -41,7 +42,7 @@ const hex = (n: string) => SILKS.find((s) => s.name === n)!.hex
 export function SareeMatch() {
   const [body, setBody] = useState(hex('Peacock')), [border, setBorder] = useState(hex('Rani pink')), [mode, setMode] = useState<'blend' | 'pop'>('pop'), bag = useBag(), { shown } = useShop()
   const lead = mode === 'pop' ? border : body, main = nearest(lead).toLowerCase()
-  const items = useMemo(() => match(shown, lead, mode === 'pop' ? body : border), [shown, lead, mode, body, border]), total = items.reduce((n, m) => n + m.p.price, 0)
+  const items = useMemo(() => match(shown.filter((p) => suits(p, 'saree')), lead, mode === 'pop' ? body : border), [shown, lead, mode, body, border]), total = items.reduce((n, m) => n + m.p.price, 0)
   const line = ({ p, i }: (typeof items)[number]) => ({ key: `${p.id}-${p.colours[i].name}`, id: p.id, colour: p.colours[i].name, name: p.design || p.name, detail: `${p.name}, ${p.colours[i].name}`, price: p.price, swatches: [p.colours[i].hex], photo: p.photo })
   const picker = (label: string, value: string, set: (h: string) => void) => (
     <fieldset><legend>{label}: <b>{nearest(value)}</b></legend><div className="silks">{SILKS.map((s) => <button key={s.hex} type="button" aria-label={s.name} title={s.name} aria-pressed={s.hex === value} style={{ '--c': s.hex } as React.CSSProperties} onClick={() => { set(s.hex) }} />)}</div></fieldset>)
@@ -53,7 +54,7 @@ export function SareeMatch() {
           <div className="pieces"><Dyed name="scrunchie" hex={body} /><Dyed name="claw" hex={border} /><Dyed name="flower-clip" hex={body} /></div>
           <p>Scrunchie and flower in {nearest(body).toLowerCase()}, clip in {nearest(border).toLowerCase()}.</p>
         </div>
-        <div className="choose"><Heading as="h1">Saree Match</Heading><p>Pick the colours of the saree you plan to wear.</p>
+        <div className="choose"><Heading>Your saree</Heading><p>Pick the colours of the saree you plan to wear.</p>
           {picker('Body', body, setBody)}{picker('Border', border, setBorder)}
           <div className="tabs" role="group" aria-label="Famous pairs">{PRESETS.map(([n, a, b]) => <button key={n} type="button" className="chip" aria-pressed={body === hex(a) && border === hex(b)} onClick={() => { setBody(hex(a)); setBorder(hex(b)) }}>{n}</button>)}</div></div>
       </section>

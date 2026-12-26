@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { KINDS } from '../data/products'
-import type { Kind } from '../data/products'
+import type { Kind, Wear } from '../data/products'
 
 /** Plain #name routes, so the site runs on any static host. */
 export type Route =
-  | { page: 'home' | 'bangle-bar' | 'saree-match' | 'visit' | 'admin' }
+  | { page: 'home' | 'bangle-bar' | 'visit' | 'admin' }
+  | { page: 'outfit-match'; outfit?: Wear }
   | { page: 'collection'; under: number | null; kind?: Kind; find?: string }
   | { page: 'item'; id: string }
 
 function parse(): Route {
   const h = location.hash.slice(1)
-  if (h === 'bangle-bar' || h === 'saree-match' || h === 'visit' || h === 'admin') return { page: h }
+  if (h === 'bangle-bar' || h === 'visit' || h === 'admin') return { page: h }
+  if (h === 'saree-match') return { page: 'outfit-match', outfit: 'saree' }
+  const w = /^outfit-(saree|dress|top|anarkali|lehenga|gown)$/.exec(h)
+  if (h === 'outfit-match' || w) return { page: 'outfit-match', outfit: w?.[1] as Wear | undefined }
   if (h === 'collection') return { page: 'collection', under: null }
   const u = /^under-(\d+)$/.exec(h), i = /^item-([a-z0-9]+)$/.exec(h)
   const k = KINDS.find((x) => h === `type-${x.toLowerCase()}`)

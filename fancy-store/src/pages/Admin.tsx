@@ -1,3 +1,4 @@
+import { OUTFITS, wearOf } from '../data/outfits'
 import { useEffect, useRef, useState } from 'react'
 import { BangleButton } from '../components/BangleButton'
 import { Heading } from '../components/Heading'
@@ -40,6 +41,7 @@ function Upload({ label, onPhoto }: { label: string; onPhoto: (src: string) => v
 function Editor({ start, isNew, close }: { start: Draft; isNew: boolean; close: () => void }) {
   const shop = useShop(), ref = useRef<HTMLDialogElement>(null), [d, setD] = useState(start), [aim, setAim] = useState(0), [errors, setErrors] = useState<string[]>([]), [sure, setSure] = useState(false)
   useEffect(() => { ref.current!.showModal() }, [])
+  const wear = wearOf({ ...d, price: 0 })
   const set = (x: Partial<Draft>) => setD((o) => ({ ...o, ...x }))
   const colour = (i: number, x: Partial<Colour>) => setD((o) => ({ ...o, colours: o.colours.map((c, k) => (k === i ? { ...c, ...x } : c)) }))
   const submit = (e: React.FormEvent) => {
@@ -84,6 +86,7 @@ function Editor({ start, isNew, close }: { start: Draft; isNew: boolean; close: 
             </div>))}
           <button type="button" className="chip" onClick={() => { setAim(d.colours.length); set({ colours: [...d.colours, { name: '', hex: '#d98aa4', got: 0, sold: 0 }] }) }}>Add colour</button>
         </fieldset>
+        <fieldset className="goes"><legend>Suggest it with</legend>{OUTFITS.map((o) => <label key={o.id} className="tick"><input type="checkbox" checked={wear.includes(o.id)} onChange={(e) => set({ wear: e.target.checked ? [...wear, o.id] : wear.filter((x) => x !== o.id) })} /> {o.name}</label>)}</fieldset>
         <label className="tick"><input type="checkbox" checked={!d.hidden} onChange={(e) => set({ hidden: !e.target.checked })} /> Show in the shop</label>
         {errors.length > 0 && <ul className="errors" role="alert">{errors.map((x) => <li key={x}>{x}</li>)}</ul>}
         <div className="split foot-row"><BangleButton submit>{isNew ? 'Add to shop' : 'Save changes'}</BangleButton>

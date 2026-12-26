@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { SAMPLES, left } from '../data/products'
+import { SAMPLES, SEED, SEED_NEW, left } from '../data/products'
 import type { Product } from '../data/products'
 import type { Line } from './bag'
 
 export interface Order { id: string; at: number; lines: Line[]; total: number; state: 'new' | 'sold' | 'cancelled' }
-interface Data { products: Product[]; orders: Order[] }
+interface Data { products: Product[]; orders: Order[]; seed?: number }
 interface Shop extends Data {
   /** False when this browser will not keep changes after the page closes. */
   kept: boolean
@@ -18,7 +18,9 @@ interface Shop extends Data {
   reset(): void
 }
 const Ctx = createContext<Shop | null>(null)
-const fresh = (): Data => ({ products: structuredClone(SAMPLES), orders: [] })
+const fresh = (): Data => ({ products: structuredClone(SAMPLES), orders: [], seed: SEED })
+/** Keeps everything the shop saved and adds the samples that are new since then. */
+const grown = (v: Data): Data => ((v.seed ?? 1) >= SEED ? v : { ...v, seed: SEED, products: [...v.products, ...structuredClone(SAMPLES.filter((s) => SEED_NEW.includes(s.id) && !v.products.some((p) => p.id === s.id)))] })
 
 // The demo keeps the shop's data in this browser. For the live shop, swap these two functions for a server.
 const db = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open('minukku', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
@@ -35,9 +37,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let live = true
     const take = (v: Data) => { if (live) { now.current = v; setData(v) } }
-    read().then((v) => take(v?.products ? v : fresh())).catch(() => { take(fresh()); setKept(false) })
+    read().then((v) => take(v?.products ? grown(v) : fresh())).catch(() => { take(fresh()); setKept(false) })
     // A shop page open in another tab follows every change made in admin.
-    try { chan.current = new BroadcastChannel('minukku-shop'); chan.current.onmessage = () => { void read().then((v) => v && take(v)).catch(() => {}) } } catch { /* single tab only */ }
+    try { chan.current = new BroadcastChannel('minukku-shop'); chan.current.onmessage = () => { void read().then((v) => v && take(grown(v))).catch(() => {}) } } catch { /* single tab only */ }
     return () => { live = false; chan.current?.close() }
   }, [])
   // The ref is only touched when an action runs, never while drawing the page.
@@ -61,7 +63,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       settle: (id, state) => put((d) => {
         const o = d.orders.find((x) => x.id === id); if (!o || o.state === state) return d
         const products = state === 'sold' ? shift(d.products, o.lines, 1) : o.state === 'sold' ? shift(d.products, o.lines, -1) : d.products
-        return { products, orders: d.orders.map((x) => (x.id === id ? { ...x, state } : x)) }
+        return { ...d, products, orders: d.orders.map((x) => (x.id === id ? { ...x, state } : x)) }
       }),
       reset: () => put(fresh),
     }
