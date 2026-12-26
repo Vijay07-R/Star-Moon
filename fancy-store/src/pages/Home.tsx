@@ -40,7 +40,7 @@ export function Home() {
       {KINDS.slice(0, 3).map((k) => <Shelf key={k} kind={k} />)}
       <section className="duo tint">
         <div className="wall"><img src={photo('shop')} alt="Rows of glass bangles in every colour on a shop wall" loading="lazy" /></div>
-        <div><Heading3D>Stack your own dozen</Heading3D><p>Pick glass and glitter bangles one by one, in ten colours. The price adds up as you go, and you hear every clink.</p><BangleButton href="#bangle-bar">Open Bangle Bar</BangleButton></div>
+        <div><Heading3D>Stack your own dozen</Heading3D><p>Pick glass and glitter bangles one by one, in ten colours. The price adds up as you go.</p><BangleButton href="#bangle-bar">Open Bangle Bar</BangleButton></div>
       </section>
       <section className="duo flip">
         <div className="trio"><img key={s.photo} src={photo(s.photo)} alt={`${s.name} silk saree`} /><Dyed name="scrunchie" hex={s.a} /><Dyed name="claw" hex={s.b} /><Dyed name="flower-clip" hex={s.a} /></div>

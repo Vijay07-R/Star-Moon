@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { photo } from '../lib/photos'
-import { play } from '../lib/sound'
 import { reducedMotion } from '../three/stage'
 
 /** Cut-out photos on threads, like the front of a fancy store. `hold` is where the thread meets the piece. */
@@ -13,7 +12,7 @@ export function HangingDisplay() {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const root = box.current!, still = reducedMotion()
-    const els = [...root.querySelectorAll<HTMLElement>('.hang')], s = els.map((el, i) => ({ el, a: still ? 0 : -0.3 - i * 0.012, v: 0, held: false, moved: 0, rung: 0 }))
+    const els = [...root.querySelectorAll<HTMLElement>('.hang')], s = els.map((el, i) => ({ el, a: still ? 0 : -0.3 - i * 0.012, v: 0, held: false, moved: 0 }))
     let raf = 0, last = 0
     const frame = (t: number) => {
       const dt = Math.min(0.04, (t - (last || t)) / 1000); last = t
@@ -30,7 +29,7 @@ export function HangingDisplay() {
       s.forEach((p) => {
         if (p.held) return
         const r = p.el.querySelector('img')!.getBoundingClientRect()
-        if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { p.v = Math.max(-3, Math.min(3, p.v - e.movementX * 0.012)); if (Math.abs(e.movementX) > 5 && performance.now() - p.rung > 500) { p.rung = performance.now(); play('bell', 0.5) } }
+        if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { p.v = Math.max(-3, Math.min(3, p.v - e.movementX * 0.012)) }
       })
     }
     root.addEventListener('pointermove', brush)
@@ -38,7 +37,7 @@ export function HangingDisplay() {
       const a = p.el.querySelector('a')!; let x0 = 0
       const down = (e: PointerEvent) => { p.held = true; p.moved = 0; x0 = e.clientX; a.setPointerCapture(e.pointerId) }
       const move = (e: PointerEvent) => { if (!p.held) return; p.moved = Math.max(p.moved, Math.abs(e.clientX - x0)); if (p.moved < 5) return; const r = root.getBoundingClientRect(), to = -Math.atan2(e.clientX - r.left - p.el.offsetLeft, Math.max(60, e.clientY - r.top)); p.v = Math.max(-6, Math.min(6, (to - p.a) * 14)); p.a = to }
-      const up = () => { if (p.held && p.moved > 5) play('bell'); p.held = false }
+      const up = () => { p.held = false }
       const click = (e: MouseEvent) => { if (p.moved > 5) e.preventDefault() }
       a.addEventListener('pointerdown', down); a.addEventListener('pointermove', move); a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up); a.addEventListener('click', click)
       return () => { a.removeEventListener('pointerdown', down); a.removeEventListener('pointermove', move); a.removeEventListener('pointerup', up); a.removeEventListener('pointercancel', up); a.removeEventListener('click', click) }

@@ -6,7 +6,6 @@ import { SILKS, left, match, nearest } from '../data/products'
 import { rupees } from '../data/store'
 import { useBag } from '../lib/bag'
 import { useShop } from '../lib/shop'
-import { play } from '../lib/sound'
 import { reducedMotion } from '../three/stage'
 
 /** Weaves the saree row by row on a canvas: body, zari line, then a border with temple points. */
@@ -50,14 +49,14 @@ export function SareeMatch() {
   const items = useMemo(() => match(shown, lead, mode === 'pop' ? body : border), [shown, lead, mode, body, border]), total = items.reduce((n, m) => n + m.p.price, 0)
   const line = ({ p, i }: (typeof items)[number]) => ({ key: `${p.id}-${p.colours[i].name}`, id: p.id, colour: p.colours[i].name, name: p.design || p.name, detail: `${p.name}, ${p.colours[i].name}`, price: p.price, swatches: [p.colours[i].hex], photo: p.photo })
   const picker = (label: string, value: string, set: (h: string) => void) => (
-    <fieldset><legend>{label}: <b>{nearest(value)}</b></legend><div className="silks">{SILKS.map((s) => <button key={s.hex} type="button" aria-label={s.name} title={s.name} aria-pressed={s.hex === value} style={{ '--c': s.hex } as React.CSSProperties} onClick={() => { set(s.hex); play('soft', 0.6) }} />)}</div></fieldset>)
+    <fieldset><legend>{label}: <b>{nearest(value)}</b></legend><div className="silks">{SILKS.map((s) => <button key={s.hex} type="button" aria-label={s.name} title={s.name} aria-pressed={s.hex === value} style={{ '--c': s.hex } as React.CSSProperties} onClick={() => { set(s.hex) }} />)}</div></fieldset>)
   return (
     <>
       <section className="match">
         <Loom body={body} border={border} />
         <div className="choose"><Heading3D as="h1">Saree Match</Heading3D><p>Weave the saree you plan to wear.</p>
           {picker('Body', body, setBody)}{picker('Border', border, setBorder)}
-          <div className="tabs" role="group" aria-label="Famous pairs">{PRESETS.map(([n, a, b]) => <button key={n} type="button" className="chip" aria-pressed={body === hex(a) && border === hex(b)} onClick={() => { setBody(hex(a)); setBorder(hex(b)); play('soft') }}>{n}</button>)}</div></div>
+          <div className="tabs" role="group" aria-label="Famous pairs">{PRESETS.map(([n, a, b]) => <button key={n} type="button" className="chip" aria-pressed={body === hex(a) && border === hex(b)} onClick={() => { setBody(hex(a)); setBorder(hex(b)) }}>{n}</button>)}</div></div>
       </section>
       <section className="results tint"><div className="wrap split"><div><Heading3D>Goes with it</Heading3D><p>{mode === 'pop' ? `Chosen to pick up the ${main} in the border, so each piece stands out.` : `Chosen to stay close to the ${main} body, for one calm look.`} Everything here is in stock.</p></div>
         <div className="tabs" role="group" aria-label="Look"><button type="button" className="chip" aria-pressed={mode === 'pop'} onClick={() => setMode('pop')}>Stand out</button><button type="button" className="chip" aria-pressed={mode === 'blend'} onClick={() => setMode('blend')}>Blend in</button></div></div>

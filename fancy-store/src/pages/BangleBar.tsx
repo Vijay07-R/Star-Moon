@@ -6,7 +6,6 @@ import { rupees } from '../data/store'
 import { useBag } from '../lib/bag'
 import { ROLL, bangleAt, paintRoll } from '../lib/roll'
 import { useShop } from '../lib/shop'
-import { play } from '../lib/sound'
 
 type BangleKind = 'glass' | 'glitter'
 interface Slot { key: number; kind: BangleKind; hex: string }
@@ -51,8 +50,8 @@ export function BangleBar() {
   const [kind, setKind] = useState<BangleKind>('glass'), [items, setItems] = useState<Slot[]>(() => slots(SETS[1].make())), [past, setPast] = useState<Slot[][]>([])
   const [size, setSize] = useState('2.6'), [hand, setHand] = useState('18.5')
   const change = (f: (s: Slot[]) => Slot[]) => { setPast((p) => [...p.slice(-30), items]); setItems(f(items)) }
-  const put = (h: string) => { change((s) => [...s, ...slots([[kind, h]])]); play('glass', 1, 0.05) }
-  const take = (at: number) => { change((s) => s.filter((_, i) => i !== at)); play('soft') }
+  const put = (h: string) => { change((s) => [...s, ...slots([[kind, h]])]) }
+  const take = (at: number) => { change((s) => s.filter((_, i) => i !== at)) }
   const groups = COLOURS.map(([name, h]) => ({ hex: h, name, n: items.filter((i) => i.hex === h).length })).filter((g) => g.n)
   const kadas = useShop().shown.filter((p) => p.kind === 'Bangles')
   const price = items.reduce((n, i) => n + KINDS.find((k) => k.id === i.kind)!.price, 0), full = items.length >= CAPACITY

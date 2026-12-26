@@ -11,10 +11,10 @@ export function BagDrawer() {
   const close = () => bag.setOpen(false)
   const message = [`Hello ${STORE.name}! I would like to order:`, '', ...bag.lines.map((l) => `${l.qty} x ${l.name} (${l.detail}): ${rupees(l.price * l.qty)}`), '', `Total: ${rupees(bag.total)}`, 'Is everything in stock?'].join('\n')
   return (
-    <dialog ref={ref} className="drawer" aria-label="Your bag" onClose={close} onClick={(e) => e.target === ref.current && close()}>
+    <dialog ref={ref} className="drawer" aria-label="Your cart" onClose={close} onClick={(e) => e.target === ref.current && close()}>
       <div className="inner">
-        <div className="head"><h2>Your bag</h2><button type="button" onClick={close}>Close</button></div>
-        {bag.lines.length === 0 ? <div className="empty"><p>Your bag is empty. Scrunchies start at ₹49.</p><BangleButton href="#under-99" onClick={close}>Shop under ₹99</BangleButton></div> : <>
+        <div className="head"><h2>Your cart</h2><button type="button" onClick={close}>Close</button></div>
+        {bag.lines.length === 0 ? <div className="empty"><p>Your cart is empty. Scrunchies start at ₹49.</p><BangleButton href="#under-99" onClick={close}>Shop under ₹99</BangleButton></div> : <>
           <ul>{bag.lines.map((l) => (
             <li key={l.key}>
               {l.photo ? <img className="sw" src={photo(l.photo)} alt="" /> : <span className="sw" aria-hidden="true">{l.swatches.slice(0, 12).map((s, i) => <i key={i} style={{ background: s }} />)}</span>}

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
-import { play } from '../lib/sound'
 
 const GLASS = [['#4f9a92', '#0b3b3c', '#d8f0ea'], ['#e3b45a', '#8a6118', '#fff2d4'], ['#f58bb0', '#a8325f', '#ffe3ec']]
 const FRONT = 'M15 3A12 36.4 0 0 0 15 75.8', BACK = 'M15 3A12 36.4 0 0 1 15 75.8'
@@ -22,7 +21,7 @@ interface Props { children: string; href?: string; onClick?: () => void; externa
 export function BangleButton({ children, href, onClick, external, small, submit, disabled }: Props) {
   const ref = useRef<HTMLElement>(null), timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
-  const on = () => { const el = ref.current; if (el && !el.classList.contains('on')) { el.classList.add('on'); [0, 0.09, 0.18].forEach((d) => play('glass', 0.35, d + 0.15)) } }
+  const on = () => { const el = ref.current; el?.classList.add('on') }
   const off = () => ref.current?.classList.remove('on')
   const events = {
     onPointerEnter: (e: PointerEvent) => { if (e.pointerType === 'mouse' && !disabled) on() },

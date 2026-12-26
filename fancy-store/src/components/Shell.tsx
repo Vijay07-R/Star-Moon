@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react'
 import { BUDGETS } from '../data/products'
 import { STORE, hoursText, status } from '../data/store'
 import { useBag } from '../lib/bag'
-import { isMuted, play, setMuted } from '../lib/sound'
 
 const NAV = [['collection', 'Collection'], ['bangle-bar', 'Bangle Bar'], ['saree-match', 'Saree Match'], ['visit', 'Visit']]
 
 export function Header({ page }: { page: string }) {
-  const bag = useBag(), [quiet, setQuiet] = useState(isMuted), [menu, setMenu] = useState(false)
+  const bag = useBag(), [menu, setMenu] = useState(false)
   useEffect(() => {
     if (!menu) return
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
@@ -20,8 +19,7 @@ export function Header({ page }: { page: string }) {
         <a key={to} href={`#${to}`} aria-current={page === to || (page === 'item' && to === 'collection') ? 'page' : undefined} onClick={() => setMenu(false)}>{text}</a>))}
       </nav>
       <div className="tools">
-        <button type="button" aria-pressed={!quiet} onClick={() => { setMuted(!quiet); setQuiet(!quiet); if (quiet) play('glass') }}>{quiet ? 'Sound off' : 'Sound on'}</button>
-        <button type="button" className="bag-btn" onClick={() => bag.setOpen(true)}>Bag <b key={bag.count}>{bag.count}</b></button>
+        <button type="button" className="bag-btn" onClick={() => bag.setOpen(true)}>Cart <b key={bag.count}>{bag.count}</b></button>
         <button type="button" className="menu-btn" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}</button>
       </div>
     </header>

@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useShop } from './shop'
-import { play } from './sound'
 
 export interface Line { key: string; name: string; detail: string; price: number; qty: number; swatches: string[]; id?: string; colour?: string; photo?: string }
 interface Bag {
@@ -25,7 +24,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
     count: lines.reduce((n, l) => n + l.qty, 0), total: lines.reduce((n, l) => n + l.qty * l.price, 0),
     add(l, show = true) {
       if (l.id && held(lines, l) >= leftOf(l.id, l.colour)) { if (show) setOpen(true); return }
-      play('soft'); play('glass', 0.8, 0.07)
+
       setLines((old) => old.some((x) => x.key === l.key) ? old.map((x) => (x.key === l.key ? { ...x, qty: x.qty + 1 } : x)) : [...old, { ...l, qty: 1 }])
       if (show) setOpen(true)
     },
