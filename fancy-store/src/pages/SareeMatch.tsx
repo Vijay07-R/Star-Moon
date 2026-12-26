@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BangleButton } from '../components/BangleButton'
 import { Heading } from '../components/Heading'
-import { Pic, Stock } from '../components/Photo'
+import { Dyed, Pic, Stock } from '../components/Photo'
 import { SILKS, left, match, nearest } from '../data/products'
 import { rupees } from '../data/store'
 import { useBag } from '../lib/bag'
@@ -53,7 +53,11 @@ export function SareeMatch() {
   return (
     <>
       <section className="match">
-        <Loom body={body} border={border} />
+        <div className="wear">
+          <Loom body={body} border={border} />
+          <div className="pieces"><Dyed name="scrunchie" hex={body} /><Dyed name="claw" hex={border} /><Dyed name="flower-clip" hex={body} /></div>
+          <p>Scrunchie and flower in {nearest(body).toLowerCase()}, clip in {nearest(border).toLowerCase()}.</p>
+        </div>
         <div className="choose"><Heading as="h1">Saree Match</Heading><p>Weave the saree you plan to wear.</p>
           {picker('Body', body, setBody)}{picker('Border', border, setBorder)}
           <div className="tabs" role="group" aria-label="Famous pairs">{PRESETS.map(([n, a, b]) => <button key={n} type="button" className="chip" aria-pressed={body === hex(a) && border === hex(b)} onClick={() => { setBody(hex(a)); setBorder(hex(b)) }}>{n}</button>)}</div></div>
