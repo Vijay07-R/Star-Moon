@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BangleButton } from '../components/BangleButton'
-import { Heading3D, Model3D } from '../components/three'
-import { SILKS, nearest, product } from '../data/products'
+import { Heading3D } from '../components/Heading3D'
+import { Pic, Stock } from '../components/Photo'
+import { SILKS, left, match, nearest } from '../data/products'
 import { rupees } from '../data/store'
 import { useBag } from '../lib/bag'
+import { useShop } from '../lib/shop'
 import { play } from '../lib/sound'
-import type { Paint } from '../three/kit'
-import type { ModelId } from '../three/models'
 import { reducedMotion } from '../three/stage'
 
 /** Weaves the saree row by row on a canvas: body, zari line, then a border with temple points. */
@@ -43,28 +43,26 @@ function Loom({ body, border }: { body: string; border: string }) {
 }
 
 const PRESETS: [string, string, string][] = [['Bridal', 'Arakku maroon', 'Turmeric'], ['Temple green', 'Bottle green', 'Kumkum red'], ['Mayil', 'Peacock', 'Rani pink'], ['Pongal morning', 'Turmeric', 'Parrot green'], ['Evening reception', 'Violet', 'Lemon'], ['Onam', 'Jasmine white', 'Turmeric']]
-const SHOW: ModelId[] = ['bangles', 'jhumka', 'potli', 'scrunchie', 'bindi', 'kada']
 const hex = (n: string) => SILKS.find((s) => s.name === n)!.hex
 export function SareeMatch() {
-  const [body, setBody] = useState(hex('Peacock')), [border, setBorder] = useState(hex('Rani pink')), [mode, setMode] = useState<'blend' | 'pop'>('pop'), bag = useBag()
-  const cool = SILKS.filter((s) => s.hex === body || s.hex === border).every((s) => s.cool)
-  const paint = useMemo<Paint>(() => ({ a: mode === 'pop' ? border : body, b: mode === 'pop' ? body : border, metal: cool ? 'silver' : 'gold' }), [body, border, mode, cool])
-  const names = `${nearest(body)} with ${nearest(border)}`, main = nearest(paint.a), items = SHOW.map((id) => product(id)!), total = items.reduce((n, p) => n + p.price, 0)
-  const line = (p: (typeof items)[number]) => ({ key: `${p.id}-${paint.a}${paint.b}${paint.metal}`, name: p.design, detail: `${p.name}, ${main} and ${nearest(paint.b)}, ${paint.metal}`, price: p.price, swatches: [paint.a, paint.b] })
+  const [body, setBody] = useState(hex('Peacock')), [border, setBorder] = useState(hex('Rani pink')), [mode, setMode] = useState<'blend' | 'pop'>('pop'), bag = useBag(), { shown } = useShop()
+  const lead = mode === 'pop' ? border : body, main = nearest(lead).toLowerCase()
+  const items = useMemo(() => match(shown, lead, mode === 'pop' ? body : border), [shown, lead, mode, body, border]), total = items.reduce((n, m) => n + m.p.price, 0)
+  const line = ({ p, i }: (typeof items)[number]) => ({ key: `${p.id}-${p.colours[i].name}`, id: p.id, colour: p.colours[i].name, name: p.design || p.name, detail: `${p.name}, ${p.colours[i].name}`, price: p.price, swatches: [p.colours[i].hex], photo: p.photo })
   const picker = (label: string, value: string, set: (h: string) => void) => (
     <fieldset><legend>{label}: <b>{nearest(value)}</b></legend><div className="silks">{SILKS.map((s) => <button key={s.hex} type="button" aria-label={s.name} title={s.name} aria-pressed={s.hex === value} style={{ '--c': s.hex } as React.CSSProperties} onClick={() => { set(s.hex); play('soft', 0.6) }} />)}</div></fieldset>)
   return (
     <>
-      <section className="match jasmine">
+      <section className="match">
         <Loom body={body} border={border} />
-        <div className="choose"><Heading3D as="h1" face="#c4105e" side="#04383d">Saree Match</Heading3D><p>Weave the saree you plan to wear.</p>
+        <div className="choose"><Heading3D as="h1">Saree Match</Heading3D><p>Weave the saree you plan to wear.</p>
           {picker('Body', body, setBody)}{picker('Border', border, setBorder)}
           <div className="tabs" role="group" aria-label="Famous pairs">{PRESETS.map(([n, a, b]) => <button key={n} type="button" className="chip" aria-pressed={body === hex(a) && border === hex(b)} onClick={() => { setBody(hex(a)); setBorder(hex(b)); play('soft') }}>{n}</button>)}</div></div>
       </section>
-      <section className="results peacock"><div className="wrap split"><div><Heading3D side="#c4105e">Goes with it</Heading3D><p>{mode === 'pop' ? `Led by ${main.toLowerCase()} from the border, so each piece stands out against the body.` : `Led by ${main.toLowerCase()} from the body, for one calm look.`} {cool ? 'Both silks are cool, so we chose silver.' : 'Warm silk, so we chose gold.'}</p></div>
+      <section className="results tint"><div className="wrap split"><div><Heading3D>Goes with it</Heading3D><p>{mode === 'pop' ? `Chosen to pick up the ${main} in the border, so each piece stands out.` : `Chosen to stay close to the ${main} body, for one calm look.`} Everything here is in stock.</p></div>
         <div className="tabs" role="group" aria-label="Look"><button type="button" className="chip" aria-pressed={mode === 'pop'} onClick={() => setMode('pop')}>Stand out</button><button type="button" className="chip" aria-pressed={mode === 'blend'} onClick={() => setMode('blend')}>Blend in</button></div></div>
-        <div className="matches">{items.map((p) => <article key={p.id}><Model3D id={p.id} paint={paint} label={`${p.name} in ${main}`} /><div><b>{p.design}</b><span>{rupees(p.price)}</span><button type="button" className="chip" onClick={() => bag.add(line(p))}>Add</button></div></article>)}</div>
-        <div className="wrap split end"><p><strong>{rupees(total)}</strong> for all six, matched to {names.toLowerCase()}</p><BangleButton onClick={() => { items.forEach((p) => bag.add(line(p), false)); bag.setOpen(true) }}>Add all six</BangleButton></div>
+        <div className="matches wrap">{items.map((m) => <article key={`${m.p.id}${m.i}`} className="card"><a href={`#item-${m.p.id}`}><Pic p={m.p} i={m.i} alt={`${m.p.name}, ${m.p.colours[m.i].name}`} /><b>{m.p.design || m.p.name}</b><span>{m.p.colours[m.i].name}</span><strong>{rupees(m.p.price)}</strong><Stock n={left(m.p.colours[m.i])} /></a><button type="button" className="chip" onClick={() => bag.add(line(m))}>Add</button></article>)}</div>
+        <div className="wrap split end"><p><strong>{rupees(total)}</strong> for all {items.length}</p><BangleButton disabled={!items.length} onClick={() => { items.forEach((m) => bag.add(line(m), false)); bag.setOpen(true) }}>Add the set</BangleButton></div>
       </section>
     </>
   )

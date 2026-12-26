@@ -36,9 +36,9 @@ export function Footer() {
         <div><p className="big">{STORE.name}</p><p>{STORE.address}</p><p>{now.text}</p></div>
         <nav aria-label="Shop"><h2>Shop</h2><a href="#collection">Whole collection</a>{BUDGETS.map((b) => <a key={b} href={`#under-${b}`}>Under ₹{b}</a>)}</nav>
         <nav aria-label="Make it yours"><h2>Make it yours</h2><a href="#bangle-bar">Bangle Bar</a><a href="#saree-match">Saree Match</a><a href="#visit">Visit the store</a></nav>
-        <div><h2>Today</h2><p>{hoursText(now.day)}</p></div>
+        <nav aria-label="Shop owner"><h2>Shop owner</h2><a href="#admin">Stock and admin</a><p>Today: {hoursText(now.day)}</p></nav>
       </div>
-      <p className="wrap demo">Demo website. The shop name, products, prices and hours are samples.</p>
+      <p className="wrap demo">Demo website. The shop name, products, stock, prices and hours are samples. Photos from Adobe Stock.</p>
     </footer>
   )
 }

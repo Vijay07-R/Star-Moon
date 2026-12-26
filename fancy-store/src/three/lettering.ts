@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import data from '../data/lettering.json'
-import { lerp } from './kit'
 import { reducedMotion, stage } from './stage'
 import type { View } from './stage'
 
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 type Contour = number[][]
 const glyphs = data.glyphs as Record<string, Contour[]>
 const cache = new Map<string, THREE.BufferGeometry | null>()
@@ -51,6 +51,7 @@ export class LetterView implements View {
   private pointer = { x: -1e4, y: -1e4, on: 0 }
   private age: number
   private calm = false
+  private seen = 0
   private off: (() => void)[] = []
 
   constructor(canvas: HTMLCanvasElement, text: HTMLElement, face: string, side: string) {
@@ -98,9 +99,10 @@ export class LetterView implements View {
     this.calm = false
   }
 
-  tick(dt: number) {
+  tick(dt: number, time: number) {
     if (this.calm) return false
-    this.age += dt
+    // Follow the clock, not the frame count, so slow phones still get their headings on time.
+    this.age += Math.min(0.4, Math.max(dt, this.seen ? time - this.seen : 0)); this.seen = time
     let energy = 0
     const last = (this.glyphs.at(-1)?.delay ?? 0) + 1
     for (const g of this.glyphs) {

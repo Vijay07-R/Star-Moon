@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
 import { play } from '../lib/sound'
 
-const GLASS = [['#0fb5a6', '#067268', '#b8fff4'], ['#f2c53a', '#96690a', '#fff6c4'], ['#ff5a9c', '#8d0641', '#ffd6e8']]
+const GLASS = [['#4f9a92', '#0b3b3c', '#d8f0ea'], ['#e3b45a', '#8a6118', '#fff2d4'], ['#f58bb0', '#a8325f', '#ffe3ec']]
 const FRONT = 'M15 3A12 36.4 0 0 0 15 75.8', BACK = 'M15 3A12 36.4 0 0 1 15 75.8'
 
 function Ring({ n, half }: { n: number; half: 'front' | 'back' }) {
@@ -16,10 +16,10 @@ function Ring({ n, half }: { n: number; half: 'front' | 'back' }) {
   )
 }
 
-interface Props { children: string; href?: string; onClick?: () => void; external?: boolean; small?: boolean; disabled?: boolean; icon?: ReactNode }
+interface Props { children: string; href?: string; onClick?: () => void; external?: boolean; small?: boolean; submit?: boolean; disabled?: boolean; icon?: ReactNode }
 
 /** The shop's one button: bangles slide along it and flip each letter they pass. */
-export function BangleButton({ children, href, onClick, external, small, disabled }: Props) {
+export function BangleButton({ children, href, onClick, external, small, submit, disabled }: Props) {
   const ref = useRef<HTMLElement>(null), timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
   const on = () => { const el = ref.current; if (el && !el.classList.contains('on')) { el.classList.add('on'); [0, 0.09, 0.18].forEach((d) => play('glass', 0.35, d + 0.15)) } }
@@ -40,5 +40,5 @@ export function BangleButton({ children, href, onClick, external, small, disable
   )
   const cls = `bangle-btn${small ? ' small' : ''}`
   if (href) return <a ref={ref as React.RefObject<HTMLAnchorElement>} className={cls} href={href} onClick={onClick} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} {...events}>{inner}</a>
-  return <button ref={ref as React.RefObject<HTMLButtonElement>} type="button" className={cls} onClick={onClick} disabled={disabled} {...events}>{inner}</button>
+  return <button ref={ref as React.RefObject<HTMLButtonElement>} type={submit ? 'submit' : 'button'} className={cls} onClick={onClick} disabled={disabled} {...events}>{inner}</button>
 }

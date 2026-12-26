@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { BagDrawer } from './components/BagDrawer'
 import { Footer, Header } from './components/Shell'
-import { product } from './data/products'
 import { STORE } from './data/store'
 import { BagProvider } from './lib/bag'
+import { ShopProvider, useShop } from './lib/shop'
 import { useRoute } from './lib/router'
+import { Admin } from './pages/Admin'
 import { BangleBar } from './pages/BangleBar'
 import { Collection } from './pages/Collection'
 import { Home } from './pages/Home'
@@ -12,10 +13,12 @@ import { Item } from './pages/Item'
 import { SareeMatch } from './pages/SareeMatch'
 import { Visit } from './pages/Visit'
 
-export default function App() {
-  const { route, phase } = useRoute()
-  const item = route.page === 'item' ? product(route.id) : undefined
-  const name = { home: 'Home', 'bangle-bar': 'Bangle Bar', 'saree-match': 'Saree Match', visit: 'Visit', collection: 'Collection', item: item?.name ?? 'Collection' }[route.page]
+export default function App() { return <ShopProvider><Site /></ShopProvider> }
+
+function Site() {
+  const { route, phase } = useRoute(), { shown } = useShop()
+  const item = route.page === 'item' ? shown.find((p) => p.id === route.id) : undefined
+  const name = { home: 'Home', 'bangle-bar': 'Bangle Bar', 'saree-match': 'Saree Match', visit: 'Visit', admin: 'Shop admin', collection: 'Collection', item: item?.name ?? 'Collection' }[route.page]
   useEffect(() => { document.title = route.page === 'home' ? `${STORE.name} fancy store` : `${name} | ${STORE.name}` }, [name, route.page])
   return (
     <BagProvider>
@@ -28,6 +31,7 @@ export default function App() {
         {route.page === 'bangle-bar' && <BangleBar />}
         {route.page === 'saree-match' && <SareeMatch />}
         {route.page === 'visit' && <Visit />}
+        {route.page === 'admin' && <Admin />}
       </main>
       <Footer />
       <BagDrawer />
