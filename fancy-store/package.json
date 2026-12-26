@@ -7,20 +7,19 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "lettering": "python3 scripts/build_lettering.py"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/anek-tamil": "^6.0.0",
+    "@fontsource-variable/cormorant-garamond": "^6.0.0",
+    "@fontsource-variable/montserrat": "^6.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "^0.188.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
     "oxlint": "^1.99.0",
     "typescript": "~7.0.2",

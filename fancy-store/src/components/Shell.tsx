@@ -14,7 +14,7 @@ export function Header({ page }: { page: string }) {
   }, [menu])
   return (
     <header className="top">
-      <a className="logo" href="#home" aria-label={`${STORE.name}, home`}>{STORE.name}</a>
+      <a className="logo" href="#home" aria-label={`${STORE.name}, home`}>{STORE.name}<small>Fancy Store</small></a>
       <nav id="nav" className={menu ? 'open' : ''} aria-label="Main">{NAV.map(([to, text]) => (
         <a key={to} href={`#${to}`} aria-current={page === to || (page === 'item' && to === 'collection') ? 'page' : undefined} onClick={() => setMenu(false)}>{text}</a>))}
       </nav>

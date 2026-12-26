@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BangleButton } from '../components/BangleButton'
-import { Heading3D } from '../components/Heading3D'
+import { Heading } from '../components/Heading'
 import { Loupe, Stock } from '../components/Photo'
 import { Steps, Turn } from '../components/Steps'
 import { left } from '../data/products'
@@ -19,7 +19,7 @@ export function Item({ item }: { item: Product }) {
           <p className="tell">Move over the photo, or tap it, to look closer.</p></div>
         <div className="about">
           <Steps item={item} />
-          <Heading3D as="h1">{title}</Heading3D>
+          <Heading as="h1">{title}</Heading>
           <p className="what">{item.name}{item.unit && `, ${item.unit}`}</p>
           <p className="price">{rupees(item.price)}</p>
           {item.story && <p>{item.story}</p>}

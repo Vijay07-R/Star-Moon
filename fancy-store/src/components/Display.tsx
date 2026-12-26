@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { photo } from '../lib/photos'
-import { reducedMotion } from '../three/stage'
+import { reducedMotion } from '../lib/motion'
 
 /** Cut-out photos on threads, like the front of a fancy store. `hold` is where the thread meets the piece. */
 const PIECES = [

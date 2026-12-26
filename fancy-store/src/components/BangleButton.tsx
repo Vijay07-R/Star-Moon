@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
 
-const GLASS = [['#4f9a92', '#0b3b3c', '#d8f0ea'], ['#e3b45a', '#8a6118', '#fff2d4'], ['#f58bb0', '#a8325f', '#ffe3ec']]
+const GLASS = [['#a8475c', '#521320', '#f0c9cf'], ['#d8bf9a', '#8a6a45', '#fff6e4'], ['#c98f62', '#7a4a28', '#ffe6cf']]
 const FRONT = 'M15 3A12 36.4 0 0 0 15 75.8', BACK = 'M15 3A12 36.4 0 0 1 15 75.8'
 
 function Ring({ n, half }: { n: number; half: 'front' | 'back' }) {

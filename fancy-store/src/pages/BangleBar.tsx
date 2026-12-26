@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BangleButton } from '../components/BangleButton'
-import { Heading3D } from '../components/Heading3D'
+import { Heading } from '../components/Heading'
 import { Card } from '../components/Photo'
 import { rupees } from '../data/store'
 import { useBag } from '../lib/bag'
@@ -65,7 +65,7 @@ export function BangleBar() {
           {items.length ? <ul className="mine" aria-label="In your stack">{groups.map((g) => <li key={g.hex}><button type="button" onClick={() => take(items.findLastIndex((i) => i.hex === g.hex))} aria-label={`Take off one ${g.name} bangle, ${g.n} on`}><i style={{ background: g.hex }} />{g.n} {g.name} <b aria-hidden="true">−</b></button></li>)}</ul> : <p>Tap a colour to start your stack.</p>}
         </div>
         <div className="bench">
-          <Heading3D as="h1">Bangle Bar</Heading3D>
+          <Heading as="h1">Bangle Bar</Heading>
           <p>Pick a type, then tap colours to slide them on. Tap a bangle in the photo to take it off.</p>
           <div className="tabs" role="group" aria-label="Bangle type">{KINDS.map((k) => <button key={k.id} type="button" className="chip" aria-pressed={k.id === kind} onClick={() => setKind(k.id)}>{k.name} <b>₹{k.price}</b></button>)}</div>
           <div className="rings" role="group" aria-label="Add a colour">{COLOURS.map(([n, h]) => <button key={n} type="button" disabled={full} aria-label={`Add ${n} ${kind} bangle`} title={n} onClick={() => put(h)}><Swatch h={h} glitter={kind === 'glitter'} /></button>)}</div>
@@ -75,9 +75,9 @@ export function BangleBar() {
             <BangleButton disabled={!items.length} onClick={() => bag.add({ key: `stack-${size}-${items.map((i) => i.kind[0] + i.hex).join('')}`, name: 'My bangle stack', detail: `Size ${size}: ${counts.map(([n, k]) => `${n} ${k}`).join(', ')}. Colours in order: ${items.map((i) => COLOURS.find((c) => c[1] === i.hex)![0]).join(', ')}`, price, swatches: items.map((i) => i.hex) })}>Add my stack</BangleButton></div>
         </div>
       </section>
-      {kadas.length > 0 && <section className="window" aria-label="Kadas and bangle sets"><div className="wrap shelf-head"><Heading3D>Finish with a kada</Heading3D><a className="chip" href="#type-bangles">See all bangles</a></div><div className="rail">{kadas.map((p) => <Card key={p.id} p={p} />)}</div></section>}
+      {kadas.length > 0 && <section className="window" aria-label="Kadas and bangle sets"><div className="wrap shelf-head"><Heading>Finish with a kada</Heading><a className="chip" href="#type-bangles">See all bangles</a></div><div className="rail">{kadas.map((p) => <Card key={p.id} p={p} />)}</div></section>}
       <section className="sizer tint"><div className="wrap">
-        <div><Heading3D>Find your size</Heading3D><ol><li>Fold your thumb into your palm, as if slipping a bangle on.</li><li>Wrap a thread round the widest part, over the knuckles.</li><li>Measure the thread and enter it here.</li></ol></div>
+        <div><Heading>Find your size</Heading><ol><li>Fold your thumb into your palm, as if slipping a bangle on.</li><li>Wrap a thread round the widest part, over the knuckles.</li><li>Measure the thread and enter it here.</li></ol></div>
         <div className="measure"><label htmlFor="hand">Round my hand, in cm</label><div><input id="hand" type="range" min="16" max="22" step="0.1" value={hand} onChange={(e) => setHand(e.target.value)} /><output htmlFor="hand">{cm.toFixed(1)}</output></div>
           <div className="sizes" role="group" aria-label="Bangle size">{SIZES.map(([s, mm]) => <button key={s} type="button" aria-pressed={s === size} className={s === found ? 'fit' : ''} onClick={() => setSize(s)}><i style={{ width: `${mm * 1.1}px` }} /><b>{s}</b><small>{mm} mm</small></button>)}</div>
           <p role="status">{found ? <>Your size is <b>{found}</b>. {found === size ? 'Your stack is set to it.' : <button type="button" className="link" onClick={() => setSize(found)}>Use {found} for my stack</button>}</> : 'That is bigger than 2.10. An open kada will suit you, or ask us in store for larger sizes.'}</p></div></div>

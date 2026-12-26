@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BangleButton } from '../components/BangleButton'
-import { Heading3D } from '../components/Heading3D'
+import { Heading } from '../components/Heading'
 import { Pic, Stock } from '../components/Photo'
 import { SILKS, left, match, nearest } from '../data/products'
 import { rupees } from '../data/store'
 import { useBag } from '../lib/bag'
 import { useShop } from '../lib/shop'
-import { reducedMotion } from '../three/stage'
+import { reducedMotion } from '../lib/motion'
 
 /** Weaves the saree row by row on a canvas: body, zari line, then a border with temple points. */
 function Loom({ body, border }: { body: string; border: string }) {
@@ -54,11 +54,11 @@ export function SareeMatch() {
     <>
       <section className="match">
         <Loom body={body} border={border} />
-        <div className="choose"><Heading3D as="h1">Saree Match</Heading3D><p>Weave the saree you plan to wear.</p>
+        <div className="choose"><Heading as="h1">Saree Match</Heading><p>Weave the saree you plan to wear.</p>
           {picker('Body', body, setBody)}{picker('Border', border, setBorder)}
           <div className="tabs" role="group" aria-label="Famous pairs">{PRESETS.map(([n, a, b]) => <button key={n} type="button" className="chip" aria-pressed={body === hex(a) && border === hex(b)} onClick={() => { setBody(hex(a)); setBorder(hex(b)) }}>{n}</button>)}</div></div>
       </section>
-      <section className="results tint"><div className="wrap split"><div><Heading3D>Goes with it</Heading3D><p>{mode === 'pop' ? `Chosen to pick up the ${main} in the border, so each piece stands out.` : `Chosen to stay close to the ${main} body, for one calm look.`} Everything here is in stock.</p></div>
+      <section className="results tint"><div className="wrap split"><div><Heading>Goes with it</Heading><p>{mode === 'pop' ? `Chosen to pick up the ${main} in the border, so each piece stands out.` : `Chosen to stay close to the ${main} body, for one calm look.`} Everything here is in stock.</p></div>
         <div className="tabs" role="group" aria-label="Look"><button type="button" className="chip" aria-pressed={mode === 'pop'} onClick={() => setMode('pop')}>Stand out</button><button type="button" className="chip" aria-pressed={mode === 'blend'} onClick={() => setMode('blend')}>Blend in</button></div></div>
         <div className="matches wrap">{items.map((m) => <article key={`${m.p.id}${m.i}`} className="card"><a href={`#item-${m.p.id}`}><Pic p={m.p} i={m.i} alt={`${m.p.name}, ${m.p.colours[m.i].name}`} /><b>{m.p.design || m.p.name}</b><span>{m.p.colours[m.i].name}</span><strong>{rupees(m.p.price)}</strong><Stock n={left(m.p.colours[m.i])} /></a><button type="button" className="chip" onClick={() => bag.add(line(m))}>Add</button></article>)}</div>
         <div className="wrap split end"><p><strong>{rupees(total)}</strong> for all {items.length}</p><BangleButton disabled={!items.length} onClick={() => { items.forEach((m) => bag.add(line(m), false)); bag.setOpen(true) }}>Add the set</BangleButton></div>

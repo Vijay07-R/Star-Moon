@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { BangleButton } from '../components/BangleButton'
 import { HangingDisplay } from '../components/Display'
-import { Heading3D } from '../components/Heading3D'
+import { Heading } from '../components/Heading'
 import { Card, Dyed } from '../components/Photo'
 import { Search } from '../components/Search'
 import { BUDGETS, KINDS, totals } from '../data/products'
@@ -20,7 +20,7 @@ function Shelf({ kind }: { kind: Kind }) {
   const move = (d: number) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.7, behavior: 'smooth' })
   return (
     <section className="window" aria-label={kind}>
-      <div className="wrap shelf-head"><Heading3D>{kind}</Heading3D><a className="chip" href={`#type-${kind.toLowerCase()}`}>See all {list.length}</a>{list.length > 4 && <div className="arrows"><button type="button" onClick={() => move(-1)} aria-label={`Previous ${kind.toLowerCase()}`}>←</button><button type="button" onClick={() => move(1)} aria-label={`More ${kind.toLowerCase()}`}>→</button></div>}</div>
+      <div className="wrap shelf-head"><Heading>{kind}</Heading><a className="chip" href={`#type-${kind.toLowerCase()}`}>See all {list.length}</a>{list.length > 4 && <div className="arrows"><button type="button" onClick={() => move(-1)} aria-label={`Previous ${kind.toLowerCase()}`}>←</button><button type="button" onClick={() => move(1)} aria-label={`More ${kind.toLowerCase()}`}>→</button></div>}</div>
       <div className="rail" ref={row}>{list.map((p) => <Card key={p.id} p={p} />)}</div>
     </section>
   )
@@ -36,20 +36,20 @@ export function Home() {
         <nav className="tiles" aria-label="Categories">{TILES.map(([name, to, pic]) => <a key={to} href={`#${to}`}><span><img src={photo(pic)} alt="" /></span>{name}</a>)}</nav>
         <nav className="shopline" aria-label="Shop by price">{BUDGETS.map((b) => <a key={b} href={`#under-${b}`}><b>Under ₹{b}</b><small>{shown.filter((p) => p.price < b).length} designs</small></a>)}</nav>
       </div></section>
-      <section className="hero"><div className="hello"><Heading3D as="h1" className="mark">{STORE.name}</Heading3D><p>Bangles, jhumkas, clips and bags from T. Nagar. <a href="#visit">{now.text}</a></p></div><HangingDisplay /></section>
+      <section className="hero"><div className="hello"><Heading as="h1" className="mark">{STORE.name}</Heading><p>Bangles, jhumkas, clips and bags from T. Nagar. <a href="#visit">{now.text}</a></p></div><HangingDisplay /></section>
       {KINDS.slice(0, 3).map((k) => <Shelf key={k} kind={k} />)}
       <section className="duo tint">
         <div className="wall"><img src={photo('shop')} alt="Rows of glass bangles in every colour on a shop wall" loading="lazy" /></div>
-        <div><Heading3D>Stack your own dozen</Heading3D><p>Pick glass and glitter bangles one by one, in ten colours. The price adds up as you go.</p><BangleButton href="#bangle-bar">Open Bangle Bar</BangleButton></div>
+        <div><Heading>Stack your own dozen</Heading><p>Pick glass and glitter bangles one by one, in ten colours. The price adds up as you go.</p><BangleButton href="#bangle-bar">Open Bangle Bar</BangleButton></div>
       </section>
       <section className="duo flip">
         <div className="trio"><img key={s.photo} src={photo(s.photo)} alt={`${s.name} silk saree`} /><Dyed name="scrunchie" hex={s.a} /><Dyed name="claw" hex={s.b} /><Dyed name="flower-clip" hex={s.a} /></div>
-        <div><Heading3D>Bring your saree</Heading3D><p>Tell us the body and the border. We pick the pieces from our shelves that go with it.</p>
+        <div><Heading>Bring your saree</Heading><p>Tell us the body and the border. We pick the pieces from our shelves that go with it.</p>
           <div className="pairs" role="group" aria-label="Try a saree">{SAREES.map((p) => <button key={p.photo} type="button" aria-pressed={p === s} onClick={() => setS(p)}><img src={photo(p.photo)} alt={p.name} /></button>)}</div>
           <BangleButton href="#saree-match">Match my saree</BangleButton></div>
       </section>
       {KINDS.slice(3).map((k) => <Shelf key={k} kind={k} />)}
-      <section className="come tint"><div className="wrap split"><div><Heading3D>Now try it on</Heading3D><p>{STORE.address}. Today: {hoursText(now.day)}.</p></div><BangleButton href="#visit">Visit the store</BangleButton></div></section>
+      <section className="come tint"><div className="wrap split"><div><Heading>Now try it on</Heading><p>{STORE.address}. Today: {hoursText(now.day)}.</p></div><BangleButton href="#visit">Visit the store</BangleButton></div></section>
     </>
   )
 }

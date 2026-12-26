@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Heading3D } from '../components/Heading3D'
+import { Heading } from '../components/Heading'
 import { Card } from '../components/Photo'
 import { Search } from '../components/Search'
 import { BUDGETS, KINDS, totals } from '../data/products'
@@ -30,7 +30,7 @@ export function Collection({ under, type, find = '' }: { under: number | null; t
   const list = shown.filter((p) => words.every((w) => `${p.name} ${p.design} ${p.kind} ${p.made} ${p.colours.map((v) => v.name).join(' ')}`.toLowerCase().includes(w.length > 3 ? w.replace(/s$/, '') : w)) && (kind === 'All' || p.kind === kind) && (!under || p.price < under) && (!stocked || totals(p).left > 0)), kinds = ['All', ...KINDS]
   return (
     <>
-      <section className="intro tint"><Kolam /><div className="wrap"><Heading3D as="h1">{find ? `“${find}”` : under ? `Under ₹${under}` : kind === 'All' ? 'The collection' : kind}</Heading3D><Search key={find} start={find} /></div></section>
+      <section className="intro tint"><Kolam /><div className="wrap"><Heading as="h1">{find ? `“${find}”` : under ? `Under ₹${under}` : kind === 'All' ? 'The collection' : kind}</Heading><Search key={find} start={find} /></div></section>
       <section className="shelf"><div className="wrap filters">
         <div role="group" aria-label="Type">{kinds.map((k) => <button key={k} type="button" className="chip" aria-pressed={k === kind} onClick={() => setKind(k)}>{k}</button>)}</div>
         <div role="group" aria-label="Budget"><a className="chip" href="#collection" aria-current={!under || undefined}>Any price</a>{BUDGETS.map((b) => <a key={b} className="chip" href={`#under-${b}`} aria-current={under === b || undefined}>Under ₹{b}</a>)}</div>

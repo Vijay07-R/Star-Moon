@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BangleButton } from '../components/BangleButton'
-import { Heading3D } from '../components/Heading3D'
+import { Heading } from '../components/Heading'
 import { Pic, Stock } from '../components/Photo'
 import { KINDS, LOW, left, totals } from '../data/products'
 import type { Colour, Product } from '../data/products'
@@ -119,7 +119,7 @@ export function Admin() {
   const short = (o: (typeof shop.orders)[number]) => o.lines.filter((l) => l.id && shop.leftOf(l.id, l.colour) < l.qty)
   return (
     <div className="admin">
-      <section className="tint"><div className="wrap split"><div><Heading3D as="h1">Shop admin</Heading3D><p>Add products, upload photos and colours, and keep the stock right.</p></div><BangleButton onClick={() => setOpen({ d: blank(), isNew: true })}>Add product</BangleButton></div>
+      <section className="tint"><div className="wrap split"><div><Heading as="h1">Shop admin</Heading><p>Add products, upload photos and colours, and keep the stock right.</p></div><BangleButton onClick={() => setOpen({ d: blank(), isNew: true })}>Add product</BangleButton></div>
         <p className="wrap note">{shop.kept ? 'Demo: there is no login yet, and changes are saved in this browser only.' : 'Demo: this browser is blocking storage, so changes will be lost when you close the page.'}</p>
         <dl className="wrap totals"><div><dt>Pieces left</dt><dd>{sum(({ c }) => left(c)).toLocaleString('en-IN')}</dd></div><div><dt>Pieces sold</dt><dd>{sum(({ c }) => c.sold).toLocaleString('en-IN')}</dd></div><div><dt>Sales value</dt><dd>{rupees(sum(({ p, c }) => c.sold * p.price))}</dd></div><div><dt>Colours running low</dt><dd>{low}</dd></div><div><dt>Colours sold out</dt><dd>{out}</dd></div></dl>
       </section>
