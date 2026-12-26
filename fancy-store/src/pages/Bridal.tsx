@@ -39,7 +39,7 @@ export function Bridal() {
           <div className="places">{rows.map(({ place, list }) => (
             <fieldset key={place}><legend>{place}</legend><div className="options">{list.map((p) => (
               <button key={p.id} type="button" aria-pressed={set[place] === p.id} onClick={() => setSet((s) => ({ ...s, [place]: s[place] === p.id ? '' : p.id }))}><Pic p={p} i={firstIn(p)} alt="" /><span>{p.design || p.name}</span><b>{rupees(p.price)}</b></button>))}</div></fieldset>))}</div>
-          <aside className="sum"><h3>Your set</h3>
+          <aside className="yourset"><h3>Your set</h3>
             {picked.length ? <ul>{picked.map(({ place, p }) => <li key={place}><Pic p={p} i={firstIn(p)} alt="" /><span><b>{p.design || p.name}</b>{place}</span>{rupees(p.price)}</li>)}</ul> : <p>Nothing picked yet. Start with the necklace, and match the rest to it.</p>}
             <p className="row"><span>Total</span><strong role="status">{rupees(total)}</strong></p>
             <BangleButton disabled={!picked.length} onClick={() => { picked.forEach(({ p }) => bag.add(lineOf(p, firstIn(p)), false)); bag.setOpen(true) }}>Add the set to cart</BangleButton></aside>
