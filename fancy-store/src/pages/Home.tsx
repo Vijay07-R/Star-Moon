@@ -24,6 +24,7 @@ export function Home() {
   const [s, setS] = useState(SAREES[0]), { shown } = useShop(), now = status()
   return (
     <>
+      <nav className="shopline" aria-label="Shop by price"><a href="#collection"><b>Whole collection</b><small>{shown.length} designs</small></a>{BUDGETS.map((b) => <a key={b} href={`#under-${b}`}><b>Under ₹{b}</b><small>{shown.filter((p) => p.price < b).length} designs</small></a>)}</nav>
       <section className="hero">
         <HangingDisplay />
         <Heading3D as="h1" className="mark">{STORE.name}</Heading3D>
