@@ -11,7 +11,6 @@
     "lettering": "python3 scripts/build_lettering.py"
   },
   "dependencies": {
-    "@fontsource-variable/anek-latin": "^6.0.0",
     "@fontsource-variable/anek-tamil": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

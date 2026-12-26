@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fancy store buttons</title>
+<meta name="claude:search" content="Four candidate button styles for a fancy store website, shown live on full-width colour bands: bangle ring, silk weave, bindi burst and mirror shine. Hover or tap each one to play its animation and compare them.">
+<link rel="stylesheet" href="buttons.css">
+<style>
+section{min-height:max(25vh,300px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:32px;padding:44px max(5vw,20px);overflow:hidden}
+h2{font-size:clamp(30px,4vw,48px);margin-bottom:12px}p{max-width:44ch}.stage{display:grid;place-items:center;font-size:clamp(23px,3.3vw,40px)}
+@media(max-width:700px){section{grid-template-columns:minmax(0,1fr)}.stage{padding:26px 0 18px}}
+</style></head><body><main id="m"></main>
+<script src="buttons.js"></script><script>{
+const m=document.getElementById('m');
+m.innerHTML=Object.entries(BTN).map(([k,b])=>`<section class="${k.toLowerCase()}"><div><h2>${k}. ${b.name}</h2><p>${b.note}</p></div><div class="stage">${button(k)}</div></section>`).join('');
+m.querySelectorAll('.btn').forEach(wire);
+}</script></body></html>
